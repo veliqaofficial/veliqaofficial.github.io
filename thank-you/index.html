@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed — Thank You | Veliqa</title>
+  <meta name="description" content="Thank you for your purchase from Veliqa. Access your digital product and setup instructions below." />
+  <!-- Paste Pinterest / Meta Domain Verification meta tag below when needed -->
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="/assets/pixel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="/"><span class="logo-dot"></span>Veliqa</a>
+      <nav class="nav-links">
+        <a href="/" class="">Home</a>
+<a href="/books/" class="">Veliqa Books</a>
+<a href="/products/" class="active">Digital Products</a>
+<a href="/tools/" class="">Free Tools</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+    <div class="ty-box">
+      <div class="ty-check">✓</div>
+      <div class="eyebrow">Payment Confirmed</div>
+      <h1 style="font-size:2rem;margin-bottom:10px;">Thank You for Your Order!</h1>
+      <p class="desc" id="ty-product">Your Veliqa digital product is ready. Check your email inbox (and Spam/Promotions folder) for your permanent access link.</p>
+      <div class="cta-row" style="margin-top:20px;" id="ty-actions">
+        <a class="btn btn-primary" href="/products/">Explore More Veliqa Systems</a>
+        <a class="btn btn-secondary" href="/books/">Browse Veliqa Books</a>
+      </div>
+      <div class="note-box">
+        <strong>Mobile Google Sheets Tip:</strong> If you purchased a Google Sheets product on Android, tap the <strong>3 dots (⋮) → Share &amp; export → Make a copy</strong> to save your own editable version to your Google Drive.
+      </div>
+    </div>
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const val = parseFloat(params.get('value') || '0');
+        const cur = params.get('currency') || 'INR';
+        const prod = params.get('product') || 'Veliqa Digital Product';
+        const dl = params.get('access') || '';
+        if (params.get('product')) {
+          document.getElementById('ty-product').textContent = 'Your order for "' + prod + '" is confirmed! Check your email for your permanent copy, or open it below.';
+        }
+        if (dl && /^https:\/\//.test(dl)) {
+          const act = document.getElementById('ty-actions');
+          act.innerHTML = `<a class="btn btn-primary" href="${dl}" target="_blank" rel="noopener">Open Your Product Now →</a>` + act.innerHTML;
+        }
+        window.veliqaTrack && window.veliqaTrack('Purchase', {
+          content_name: prod,
+          value: isNaN(val) ? 0 : val,
+          currency: cur
+        });
+      })();
+    </script>
+    
+  </main>
+  <footer>
+    <div class="wrap foot-inner">
+      <div>© <span id="yr"></span> Veliqa &amp; Veliqa Books · Founded by Tarun Sharma</div>
+      <div><a href="/books/">Books</a> · <a href="/products/">Products</a> · <a href="/tools/">Free Tools</a></div>
+    </div>
+  </footer>
+  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>
