@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital Products & Templates — Veliqa</title>
   <meta name="description" content="Shop Veliqa Google Sheets OS, Excel templates, and creator toolkits via Razorpay (UPI/Card) or Gumroad." />
-  <!-- Paste Pinterest / Meta Domain Verification meta tag below when needed -->
   <link rel="stylesheet" href="/assets/style.css" />
   <script src="/assets/pixel.js"></script>
 </head>
@@ -15,14 +14,13 @@
       <a class="logo" href="/"><span class="logo-dot"></span>Veliqa</a>
       <nav class="nav-links">
         <a href="/" class="">Home</a>
-<a href="/books/" class="">Veliqa Books</a>
-<a href="/products/" class="active">Digital Products</a>
-<a href="/tools/" class="">Free Tools</a>
+        <a href="/books/" class="">Veliqa Books</a>
+        <a href="/products/" class="active">Digital Products</a>
+        <a href="/tools/" class="">Free Tools</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    
     <section class="hero" style="padding-bottom:24px;">
       <div class="eyebrow">Veliqa Digital Products</div>
       <h1>Spreadsheets, Operating Systems &amp; Templates</h1>
@@ -35,31 +33,39 @@
 
     <script>
       window.veliqaTrack && window.veliqaTrack('ViewContent', { content_category: 'Digital Products' });
-      fetch('/data/catalog.json').then(r => r.json()).then(data => {
+      fetch('/data/catalog.json?v=' + Date.now()).then(r => r.json()).then(data => {
         const grid = document.getElementById('products-grid');
-        grid.innerHTML = data.products.map(p => {
+        grid.innerHTML = (data.products || []).map(p => {
+          const safeTitle = (p.title || '').replace(/'/g, '');
           const btns = [];
           if (p.razorpay_url) {
-            btns.push(`<a class="btn btn-primary btn-sm" href="${p.razorpay_url}" target="_blank" rel="noopener" onclick="veliqaTrack('InitiateCheckout',{content_name:'${p.title.replace(/'/g,'')}',value:${p.price_inr||0},currency:'INR'})">Buy Now (UPI / Card)</a>`);
+            btns.push(`<a class="btn btn-primary btn-sm" href="${p.razorpay_url}" target="_blank" rel="noopener" onclick="veliqaTrack('InitiateCheckout',{content_name:'${safeTitle}',value:${p.price_inr||0},currency:'INR'})">Buy Now (UPI / Card)</a>`);
           }
           if (p.gumroad_url) {
-            btns.push(`<a class="btn ${p.razorpay_url ? 'btn-secondary' : 'btn-primary'} btn-sm" href="${p.gumroad_url}" target="_blank" rel="noopener" onclick="veliqaTrack('InitiateCheckout',{content_name:'${p.title.replace(/'/g,'')}',value:${p.price_usd||0},currency:'USD'})">Buy on Gumroad</a>`);
+            btns.push(`<a class="btn ${p.razorpay_url ? 'btn-secondary' : 'btn-primary'} btn-sm" href="${p.gumroad_url}" target="_blank" rel="noopener" onclick="veliqaTrack('InitiateCheckout',{content_name:'${safeTitle}',value:${p.price_usd||0},currency:'USD'})">Get Instant Access</a>`);
           }
           if (p.free_url) {
             btns.push(`<a class="btn btn-outline btn-sm" href="${p.free_url}" target="_blank" rel="noopener">Get Free Lite</a>`);
           }
+          if (p.bonus_pdf_url) {
+            btns.push(`<a class="btn btn-outline btn-sm" href="${p.bonus_pdf_url}" target="_blank" rel="noopener">Free Bonus PDF</a>`);
+          }
           const hl = (p.highlights || []).map(x => `<li>${x}</li>`).join('');
+          const coverHtml = p.cover_image
+            ? `<div class="card-cover"><img src="${p.cover_image}" alt="${p.title}" loading="lazy" /></div>`
+            : '';
           return `
             <div class="card">
               <div>
-                <div class="meta-row"><span class="tag">${p.tag}</span><span class="badge">${p.badge}</span></div>
+                ${coverHtml}
+                <div class="meta-row"><span class="tag">${p.tag || 'Digital Product'}</span><span class="badge">${p.badge || 'Available Now'}</span></div>
                 <h3>${p.title}</h3>
-                <div class="sub">${p.subtitle}</div>
-                <p class="desc">${p.description}</p>
+                ${p.subtitle ? `<div class="sub">${p.subtitle}</div>` : ''}
+                <p class="desc">${p.description || ''}</p>
                 ${hl ? `<ul class="bullets">${hl}</ul>` : ''}
               </div>
               <div class="card-foot">
-                <div class="price">${p.price_display}</div>
+                <div class="price">${p.price_display || ''}</div>
                 <div class="actions">${btns.join('')}</div>
               </div>
             </div>
@@ -67,7 +73,6 @@
         }).join('');
       });
     </script>
-    
   </main>
   <footer>
     <div class="wrap foot-inner">
