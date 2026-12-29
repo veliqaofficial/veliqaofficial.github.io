@@ -1,0 +1,106 @@
+{
+  "brand": {
+    "name": "Veliqa",
+    "imprint": "Veliqa Books",
+    "author": "Tarun Sharma",
+    "domain": "https://veliqa.in",
+    "tagline": "Practical Books, Digital Operating Systems & Free Micro-Tools for Modern Builders."
+  },
+  "books": [
+    {
+      "id": "dopamine-detox-overthinkers",
+      "title": "Dopamine Detox for Overthinkers",
+      "subtitle": "A Practical, Science-Backed Reset to Reclaim Deep Focus & Calm",
+      "author": "Tarun Sharma",
+      "publisher": "Veliqa Books",
+      "tag": "Self-Help • Amazon KDP",
+      "status": "coming_soon",
+      "badge": "Launching on Kindle",
+      "description": "Break the infinite scroll loop, quiet mental noise, and rebuild sustained focus in 14 practical days without extreme monk-mode rules.",
+      "amazon_url": "",
+      "gumroad_url": "",
+      "price_display": "$2.99"
+    },
+    {
+      "id": "ultimate-ai-prompt-bible",
+      "title": "The Ultimate AI Prompt Bible",
+      "subtitle": "High-Leverage Frameworks & Tested Prompts for Creators and Solopreneurs",
+      "author": "Tarun Sharma",
+      "publisher": "Veliqa Books",
+      "tag": "AI & Productivity",
+      "status": "live",
+      "badge": "Available Now",
+      "description": "Skip generic outputs. A structured prompt playbook engineered for research, writing, marketing, and solo digital product workflows.",
+      "amazon_url": "",
+      "gumroad_url": "https://veliqaailab.gumroad.com/",
+      "price_display": "Gumroad"
+    },
+    {
+      "id": "screen-free-parenting",
+      "title": "The 14-Day Screen-Free Parenting Blueprint",
+      "subtitle": "Calm, Practical Daily Routines to Reduce Kids' Screen Battles",
+      "author": "Tarun Sharma",
+      "publisher": "Veliqa Books",
+      "tag": "Parenting • Blueprint",
+      "status": "live",
+      "badge": "Available Now",
+      "description": "A step-by-step 2-week family reset with engaging offline routines, boundary scripts, and zero-guilt habit trackers.",
+      "amazon_url": "",
+      "gumroad_url": "https://topmate.io/veliqa",
+      "price_display": "Topmate"
+    }
+  ],
+  "products": [
+    {
+      "id": "indian-seller-profit-os",
+      "title": "Indian E-commerce & Instagram Seller Profit OS",
+      "subtitle": "7-Tab Google Sheet OS + Dual-Language (English & Hindi) Delivery Kit",
+      "tag": "Google Sheets • India D2C / Meesho / Shopify",
+      "badge": "Flagship India OS",
+      "price_inr": 499,
+      "price_display": "₹499 (UPI / Card)",
+      "description": "Track real 3-level profit, Prepaid vs COD cashflow, RTO leakage, courier claims, and scaling simulations from your phone in 5 minutes a day.",
+      "razorpay_url": "",
+      "gumroad_url": "https://veliqaailab.gumroad.com/",
+      "highlights": [
+        "7 Automated Tabs + Mobile Form Entry",
+        "Prepaid vs COD Cashflow & RTO Leakage Alerts",
+        "English + Hindi Setup Guide & Courier Claim Scripts"
+      ]
+    },
+    {
+      "id": "micro-saas-ops-ledger",
+      "title": "The $0-to-$1k MRR Micro-SaaS Operations Ledger",
+      "subtitle": "Complete Indie Founder Financial & Growth Tracking System",
+      "tag": "Digital System • Global",
+      "badge": "Live on Gumroad",
+      "price_usd": 9,
+      "price_display": "$9 (Free Lite Available)",
+      "description": "A clean, founder-grade operations ledger to track MRR, churn, acquisition channels, and unit economics without bloated SaaS subscriptions.",
+      "razorpay_url": "",
+      "gumroad_url": "https://veliqaailab.gumroad.com/l/micro-saas-operations-ledger",
+      "free_url": "https://veliqaailab.gumroad.com/l/free-micro-saas-mrr-tracker",
+      "highlights": [
+        "MRR, Churn & Runway Clarity in One Sheet",
+        "Includes Free Lite Tracker Version",
+        "Instant Digital Access on Gumroad"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "saas-alternative-stack-builder",
+      "title": "SaaS Alternative Stack Builder & Migration Planner",
+      "tag": "Free Interactive Tool",
+      "description": "Calculate how much your team can save by replacing bloated monthly SaaS subscriptions with lean, zero- or low-cost alternatives, with CSV migration export.",
+      "url": "https://veliqaofficial.github.io/my-ai-tests-/tools/saas-alternative-stack-builder.html"
+    },
+    {
+      "id": "veliqa-free-tools-hub",
+      "title": "Veliqa Free Micro-Tools Hub",
+      "tag": "Tools Directory",
+      "description": "Explore all free, browser-based calculators, planners, and workflow utilities built by Veliqa for creators, sellers, and solo founders.",
+      "url": "https://veliqa-free-tools.veliqa-official1.workers.dev/"
+    }
+  ]
+}
