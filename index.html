@@ -1,115 +1,291 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veliqa — Practical Books, Digital Systems & Free Tools</title>
-  <meta name="description" content="Official Veliqa brand hub for Amazon KDP eBooks (Veliqa Books by Tarun Sharma), digital templates, Google Sheet OS products, and free micro-tools." />
-  <!-- Paste Pinterest / Meta Domain Verification meta tag below when needed -->
-  <link rel="stylesheet" href="/assets/style.css" />
-  <script src="/assets/pixel.js"></script>
+  <title>Veliqa — Practical Books, Digital Operating Systems & Free Tools</title>
+  <meta name="description" content="Practical Books, Digital Operating Systems & Free Micro-Tools for Modern Builders by Tarun Sharma." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/style.css" />
 </head>
-<body>
-  <header>
-    <div class="wrap nav">
-      <a class="logo" href="/"><span class="logo-dot"></span>Veliqa</a>
-      <nav class="nav-links">
-        <a href="/" class="active">Home</a>
-<a href="/books/" class="">Veliqa Books</a>
-<a href="/products/" class="">Digital Products</a>
-<a href="/tools/" class="">Free Tools</a>
+<body class="min-h-screen flex flex-col">
+  <header class="editorial-header sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-serif-editorial text-lg font-semibold" style="background-color: var(--ink-primary); color: var(--bg-canvas);">V</span>
+        <div class="leading-tight">
+          <span class="font-semibold tracking-tight text-base block">Veliqa</span>
+          <span class="font-mono-meta text-[10px] uppercase tracking-widest block" style="color: var(--ink-muted);">Books &amp; Systems</span>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium" style="color: var(--ink-secondary);" aria-label="Primary">
+        <a href="./books/" class="hover:opacity-100 opacity-85 transition-opacity">Books</a>
+        <a href="./products/" class="hover:opacity-100 opacity-85 transition-opacity">Digital OS</a>
+        <a href="./tools/" class="hover:opacity-100 opacity-85 transition-opacity">Free Tools</a>
+        <a href="./#about" class="hover:opacity-100 opacity-85 transition-opacity">About</a>
+        <a href="./#faq" class="hover:opacity-100 opacity-85 transition-opacity">FAQ</a>
       </nav>
+      <div class="flex items-center gap-2">
+        <button id="openSearchBtn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);" aria-label="Search catalog">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="hidden sm:inline">Search</span>
+          <kbd class="hidden sm:inline font-mono-meta text-[10px] px-1.5 py-0.5 rounded" style="background-color: var(--bg-subtle); color: var(--ink-muted);">⌘K</kbd>
+        </button>
+        <button id="themeToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);" aria-label="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">☾</span>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-primary);" aria-label="Open menu" aria-expanded="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t px-4 py-3 space-y-1" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+      <a href="./" class="block px-3 py-2 rounded-lg text-sm font-medium">Home</a>
+      <a href="./books/" class="block px-3 py-2 rounded-lg text-sm font-medium">Books</a>
+      <a href="./products/" class="block px-3 py-2 rounded-lg text-sm font-medium">Digital Operating Systems</a>
+      <a href="./tools/" class="block px-3 py-2 rounded-lg text-sm font-medium">Free Micro-Tools</a>
+      <a href="./#about" class="block px-3 py-2 rounded-lg text-sm font-medium">About Tarun Sharma</a>
     </div>
   </header>
-  <main class="wrap">
-    
-    <section class="hero">
-      <div class="eyebrow">Veliqa Official Brand Hub</div>
-      <h1>Practical Books, Digital Systems &amp; Free Tools Built for Real Results.</h1>
-      <p class="lead">Explore concise, action-first eBooks from <strong>Veliqa Books</strong> (by Tarun Sharma), ready-to-use business spreadsheets, and free browser tools — all in one place.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="/books/">Browse Veliqa Books</a>
-        <a class="btn btn-secondary" href="/products/">Explore Digital Products</a>
-        <a class="btn btn-outline" href="/tools/">Try Free Tools</a>
+  <main id="top" class="flex-1">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-16 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono-meta" style="background-color: var(--bg-subtle); color: var(--ink-secondary); border: 1px solid var(--border-hairline);">
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--trust-emerald);"></span>
+            <span>VELIQA BOOKS · BY TARUN SHARMA</span>
+          </div>
+          <h1 class="font-serif-editorial text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.08] font-medium">
+            Practical books, digital operating systems &amp; free tools for modern builders.
+          </h1>
+          <p class="text-base sm:text-lg leading-relaxed max-w-xl" style="color: var(--ink-secondary);">
+            No bloated courses or recurring subscriptions. Just crisp, field-tested nonfiction, ready-to-run Google Sheets systems, and free web utilities built to turn ideas into calm daily execution.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#catalog" class="btn-primary px-5 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+              <span>Explore the Catalog</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </a>
+            <button id="heroFreeToolsBtn" type="button" class="btn-outline px-5 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+              <span>Try Free Tools</span>
+              <span class="font-mono-meta text-xs px-1.5 py-0.5 rounded" style="background-color: var(--trust-soft); color: var(--trust-emerald);">$0</span>
+            </button>
+          </div>
+          <div class="pt-5 border-t grid grid-cols-3 gap-4 max-w-lg" style="border-color: var(--border-hairline);">
+            <div><div class="font-mono-meta text-xs font-semibold">One-Time</div><div class="text-xs mt-0.5" style="color: var(--ink-muted);">Zero subscriptions</div></div>
+            <div><div class="font-mono-meta text-xs font-semibold">Instant Access</div><div class="text-xs mt-0.5" style="color: var(--ink-muted);">Kindle, Gumroad, Topmate</div></div>
+            <div><div class="font-mono-meta text-xs font-semibold">India + Global</div><div class="text-xs mt-0.5" style="color: var(--ink-muted);">UPI, Card &amp; USD</div></div>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="editorial-card rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-5">
+              <span class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">Featured Edition</span>
+              <div class="flex items-center gap-1.5" id="heroBookDots"></div>
+            </div>
+            <div class="book-stage flex flex-col items-center py-2">
+              <div id="heroBookRender" class="w-48 sm:w-52 aspect-[2/3] cursor-pointer" role="button" tabindex="0" aria-label="Preview featured book"></div>
+            </div>
+            <div class="mt-6 pt-5 border-t flex items-center justify-between gap-3" style="border-color: var(--border-hairline);">
+              <div class="min-w-0">
+                <div id="heroBookTitle" class="font-serif-editorial text-lg font-medium truncate"></div>
+                <div id="heroBookMeta" class="font-mono-meta text-xs mt-0.5" style="color: var(--ink-muted);"></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="heroPrevBook" type="button" class="btn-outline w-8 h-8 rounded-lg flex items-center justify-center text-sm" aria-label="Previous book">←</button>
+                <button id="heroNextBook" type="button" class="btn-outline w-8 h-8 rounded-lg flex items-center justify-center text-sm" aria-label="Next book">→</button>
+                <button id="heroInspectBook" type="button" class="btn-accent px-3 py-1.5 rounded-lg text-xs font-semibold">Look Inside</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section>
-      <div class="grid">
-        <div class="card pillar">
+    <section class="paper-band py-12 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
           <div>
-            <span class="tag">01 · VELIQA BOOKS</span>
-            <h3>Amazon KDP eBooks</h3>
-            <p class="desc">Focused, no-fluff nonfiction guides on focus, habits, AI productivity, and modern life — published under Veliqa Books by Tarun Sharma.</p>
+            <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">Start Here</span>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium mt-1">How can Veliqa help you today?</h2>
           </div>
-          <a class="btn btn-secondary btn-sm" href="/books/">View All Books →</a>
+          <p class="text-sm max-w-sm" style="color: var(--ink-muted);">Pick a track to jump straight to the books, spreadsheets, or free utilities built for your goal.</p>
         </div>
-        <div class="card pillar">
-          <div>
-            <span class="tag">02 · DIGITAL SYSTEMS</span>
-            <h3>Sheets, OS &amp; Templates</h3>
-            <p class="desc">Commercial-grade Google Sheets, profit trackers, and founder ledgers available via instant UPI/Card (Razorpay) or Gumroad.</p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="/products/">View All Products →</a>
-        </div>
-        <div class="card pillar">
-          <div>
-            <span class="tag">03 · FREE MICRO-TOOLS</span>
-            <h3>Instant Browser Utilities</h3>
-            <p class="desc">100% free interactive calculators and stack planners that run directly in your mobile or desktop browser with zero sign-up.</p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="/tools/">Open Free Tools →</a>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="sec-head">
-        <div>
-          <h2>Featured Releases</h2>
-          <p>Latest books and digital systems from the Veliqa catalog.</p>
-        </div>
-        <a class="btn btn-outline btn-sm" href="/products/">See Full Catalog</a>
-      </div>
-      <div id="featured-grid" class="grid"></div>
-    </section>
-
-    <script>
-      fetch('/data/catalog.json').then(r => r.json()).then(data => {
-        const grid = document.getElementById('featured-grid');
-        const items = [
-          ...data.products.slice(0, 2).map(p => ({
-            tag: p.tag, badge: p.badge, title: p.title, desc: p.description,
-            price: p.price_display, href: '/products/', cta: 'View Product'
-          })),
-          ...data.books.slice(0, 1).map(b => ({
-            tag: b.tag, badge: b.badge, title: b.title, desc: b.description,
-            price: b.price_display, href: '/books/', cta: 'View Book'
-          }))
-        ];
-        grid.innerHTML = items.map(it => `
-          <div class="card">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <button type="button" data-path-filter="books" class="editorial-card rounded-2xl p-5 sm:p-6 text-left group flex flex-col justify-between">
             <div>
-              <div class="meta-row"><span class="tag">${it.tag}</span><span class="badge">${it.badge}</span></div>
-              <h3>${it.title}</h3>
-              <p class="desc">${it.desc}</p>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono-meta text-xs px-2.5 py-1 rounded-md" style="background-color: var(--bg-subtle); color: var(--ink-muted);">01 / BOOKS</span>
+                <span class="text-sm transition-transform group-hover:translate-x-1" style="color: var(--accent-primary);">→</span>
+              </div>
+              <h3 class="font-serif-editorial text-xl font-medium">Read &amp; Master</h3>
+              <p class="text-sm mt-2 leading-relaxed" style="color: var(--ink-secondary);">Concise, action-first nonfiction on deep focus, AI leverage, and calm screen-free parenting routines.</p>
             </div>
-            <div class="card-foot">
-              <div class="price">${it.price}</div>
-              <div class="actions"><a class="btn btn-primary btn-sm" href="${it.href}">${it.cta}</a></div>
+            <div class="mt-4 pt-3 border-t font-mono-meta text-xs" style="border-color: var(--border-hairline); color: var(--ink-muted);">Kindle, Gumroad &amp; Topmate</div>
+          </button>
+          <button type="button" data-path-filter="products" class="editorial-card rounded-2xl p-5 sm:p-6 text-left group flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono-meta text-xs px-2.5 py-1 rounded-md" style="background-color: var(--accent-soft); color: var(--accent-soft-ink);">02 / DIGITAL OS</span>
+                <span class="text-sm transition-transform group-hover:translate-x-1" style="color: var(--accent-primary);">→</span>
+              </div>
+              <h3 class="font-serif-editorial text-xl font-medium">Run Your Business</h3>
+              <p class="text-sm mt-2 leading-relaxed" style="color: var(--ink-secondary);">Plug-and-play Google Sheets operating systems for Indian D2C sellers and indie Micro-SaaS founders.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t font-mono-meta text-xs" style="border-color: var(--border-hairline); color: var(--ink-muted);">One-Time Payment · Instant Copy</div>
+          </button>
+          <button type="button" data-path-filter="tools" class="editorial-card rounded-2xl p-5 sm:p-6 text-left group flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono-meta text-xs px-2.5 py-1 rounded-md" style="background-color: var(--trust-soft); color: var(--trust-emerald);">03 / FREE TOOLS</span>
+                <span class="text-sm transition-transform group-hover:translate-x-1" style="color: var(--trust-emerald);">→</span>
+              </div>
+              <h3 class="font-serif-editorial text-xl font-medium">Solve Fast for Free</h3>
+              <p class="text-sm mt-2 leading-relaxed" style="color: var(--ink-secondary);">Zero-login interactive micro-tools and calculators you can open right in your browser on phone or desktop.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t font-mono-meta text-xs" style="border-color: var(--border-hairline); color: var(--ink-muted);">100% Free Forever</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">Live Catalog</span>
+          <h2 class="font-serif-editorial text-3xl sm:text-4xl font-medium mt-1">Books, Systems &amp; Tools</h2>
+        </div>
+        <div class="relative w-full md:w-72">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--ink-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="catalogSearchInput" type="search" placeholder="Filter by title, topic, or tag..." class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border outline-none" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-primary);" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+        <div class="flex flex-wrap items-center gap-2" id="filterPills">
+          <button type="button" data-filter="all" class="filter-pill active px-3.5 py-2 rounded-full text-xs font-semibold">All <span class="font-mono-meta opacity-75 ml-1" data-pill-count="all"></span></button>
+          <button type="button" data-filter="books" class="filter-pill px-3.5 py-2 rounded-full text-xs font-semibold">Books <span class="font-mono-meta opacity-75 ml-1" data-pill-count="books"></span></button>
+          <button type="button" data-filter="products" class="filter-pill px-3.5 py-2 rounded-full text-xs font-semibold">Digital OS <span class="font-mono-meta opacity-75 ml-1" data-pill-count="products"></span></button>
+          <button type="button" data-filter="tools" class="filter-pill px-3.5 py-2 rounded-full text-xs font-semibold">Free Tools <span class="font-mono-meta opacity-75 ml-1" data-pill-count="tools"></span></button>
+          <button type="button" data-filter="free" class="filter-pill px-3.5 py-2 rounded-full text-xs font-semibold">Free / Lite <span class="font-mono-meta opacity-75 ml-1" data-pill-count="free"></span></button>
+        </div>
+        <div id="catalogCountLabel" class="font-mono-meta text-xs" style="color: var(--ink-muted);"></div>
+      </div>
+      <div id="catalogContainer" class="space-y-12"></div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div class="editorial-card rounded-2xl p-6 sm:p-10" style="background-color: var(--bg-subtle);">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-2.5">
+            <span class="font-mono-meta text-[11px] uppercase tracking-widest px-2.5 py-1 rounded-md inline-block" style="background-color: var(--accent-soft); color: var(--accent-soft-ink);">Free Reader Companion Kit</span>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium">Get printable checklists, bonus worksheets &amp; new tool drops.</h2>
+            <p class="text-sm leading-relaxed max-w-xl" style="color: var(--ink-secondary);">Every Veliqa book includes a companion PDF checklist. Join the reader dispatch to receive free printable frameworks and early alerts whenever a new book or micro-tool goes live.</p>
+          </div>
+          <div class="lg:col-span-5">
+            <form id="bonusForm" class="space-y-3" novalidate>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="bonusEmail" type="email" required placeholder="you@example.com" class="flex-1 px-4 py-3 rounded-xl text-sm border outline-none" style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);" />
+                <button type="submit" class="btn-accent px-5 py-3 rounded-xl text-sm font-semibold shrink-0">Unlock Free Kit</button>
+              </div>
+              <p id="bonusFormMsg" class="text-xs" style="color: var(--ink-muted);">Zero spam. Unsubscribe in 1 click.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="paper-band py-14 sm:py-18">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">About Veliqa</span>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl font-medium leading-tight">Built for calm execution, not endless theory.</h2>
+            <div class="flex items-center gap-3 pt-2">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center font-serif-editorial text-lg font-semibold" style="background-color: var(--ink-primary); color: var(--bg-canvas);">TS</div>
+              <div><div class="text-sm font-semibold">Tarun Sharma</div><div class="text-xs" style="color: var(--ink-muted);">Author &amp; Founder, Veliqa Books</div></div>
             </div>
           </div>
-        `).join('');
-      });
-    </script>
-    
+          <div class="lg:col-span-7 space-y-6">
+            <p class="text-base leading-relaxed" style="color: var(--ink-secondary);">Most self-help books stretch one useful idea across 300 pages, and most business software traps small builders inside expensive monthly subscriptions. <strong style="color: var(--ink-primary);">Veliqa</strong> was created as the opposite: concise nonfiction books, transparent one-time Google Sheets operating systems, and free browser tools that solve real bottlenecks in minutes.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-hairline);"><div class="font-mono-meta text-xs mb-1.5" style="color: var(--accent-primary);">01. ZERO FLUFF</div><p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Every chapter and tab earns its place with checklists, scripts, or real formulas.</p></div>
+              <div class="p-4 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-hairline);"><div class="font-mono-meta text-xs mb-1.5" style="color: var(--accent-primary);">02. OWN IT ONCE</div><p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Pay once, copy to your own Google Drive or Kindle, and keep lifetime access.</p></div>
+              <div class="p-4 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-hairline);"><div class="font-mono-meta text-xs mb-1.5" style="color: var(--accent-primary);">03. INDIA + GLOBAL</div><p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">Crafted to international editorial standards while supporting Indian D2C &amp; UPI realities.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
+      <div class="text-center mb-9">
+        <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">Questions &amp; Clarity</span>
+        <h2 class="font-serif-editorial text-3xl font-medium mt-1">Frequently Asked Questions</h2>
+      </div>
+      <div id="faqList" class="space-y-3"></div>
+    </section>
   </main>
-  <footer>
-    <div class="wrap foot-inner">
-      <div>© <span id="yr"></span> Veliqa &amp; Veliqa Books · Founded by Tarun Sharma</div>
-      <div><a href="/books/">Books</a> · <a href="/products/">Products</a> · <a href="/tools/">Free Tools</a></div>
+  <footer class="border-t py-10 mt-auto" style="border-color: var(--border-hairline); background-color: var(--bg-surface);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b" style="border-color: var(--border-hairline);">
+        <div class="md:col-span-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-md flex items-center justify-center font-serif-editorial font-semibold text-sm" style="background-color: var(--ink-primary); color: var(--bg-canvas);">V</span>
+            <span class="font-semibold tracking-tight">Veliqa</span>
+          </div>
+          <p class="text-xs leading-relaxed max-w-xs" style="color: var(--ink-muted);">Practical Books, Digital Operating Systems &amp; Free Micro-Tools for Modern Builders. Published by Veliqa Books.</p>
+        </div>
+        <div class="md:col-span-3 space-y-2">
+          <div class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">Catalog</div>
+          <div class="flex flex-col gap-1.5 text-sm" style="color: var(--ink-secondary);">
+            <a href="./books/" class="hover:underline">Books</a>
+            <a href="./products/" class="hover:underline">Digital OS</a>
+            <a href="./tools/" class="hover:underline">Free Micro-Tools</a>
+          </div>
+        </div>
+        <div class="md:col-span-4 space-y-2">
+          <div class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--ink-muted);">Direct Storefronts</div>
+          <div class="flex flex-col gap-1.5 text-sm" style="color: var(--ink-secondary);">
+            <a href="https://veliqaailab.gumroad.com/" target="_blank" rel="noopener noreferrer" class="hover:underline">Gumroad Store ↗</a>
+            <a href="https://topmate.io/veliqa" target="_blank" rel="noopener noreferrer" class="hover:underline">Topmate Storefront ↗</a>
+            <a href="https://veliqa-free-tools.veliqa-official1.workers.dev/" target="_blank" rel="noopener noreferrer" class="hover:underline">Veliqa Free Tools Hub ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--ink-muted);">
+        <div>© 2026 Veliqa · Veliqa Books by Tarun Sharma.</div>
+        <div class="font-mono-meta">veliqa.in</div>
+      </div>
     </div>
   </footer>
-  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(15, 14, 12, 0.68); backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="editorial-card w-full max-w-xl rounded-2xl overflow-hidden max-h-[90vh] flex flex-col" style="background-color: var(--bg-surface);">
+      <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color: var(--border-hairline);">
+        <span id="modalEyebrow" class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--accent-primary);"></span>
+        <button id="closeDetailModal" type="button" class="p-1.5 rounded-lg hover:opacity-75" style="color: var(--ink-muted);" aria-label="Close preview">✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4" style="background-color: rgba(15, 14, 12, 0.65); backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-label="Search Veliqa Catalog">
+    <div class="editorial-card w-full max-w-lg rounded-2xl overflow-hidden" style="background-color: var(--bg-surface);">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b" style="border-color: var(--border-hairline);">
+        <svg class="w-4 h-4 shrink-0" style="color: var(--ink-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdSearchInput" type="text" placeholder="Search books, Google Sheets OS, or free tools..." class="flex-1 bg-transparent text-sm outline-none" style="color: var(--ink-primary);" />
+        <button id="closeSearchModal" type="button" class="font-mono-meta text-[11px] px-2 py-1 rounded border" style="border-color: var(--border-hairline); color: var(--ink-muted);">ESC</button>
+      </div>
+      <div id="cmdSearchResults" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none space-y-2"></div>
+  <script src="./assets/app.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ window.initVeliqaSite({ page: 'home', rootPrefix: './' }); });</script>
 </body>
 </html>
