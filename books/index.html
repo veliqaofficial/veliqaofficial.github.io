@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veliqa Books — Amazon KDP eBooks by Tarun Sharma</title>
+  <meta name="description" content="Browse all nonfiction eBooks published under Veliqa Books by Tarun Sharma. Available on Amazon Kindle and direct digital platforms." />
+  <!-- Paste Pinterest / Meta Domain Verification meta tag below when needed -->
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="/assets/pixel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="/"><span class="logo-dot"></span>Veliqa</a>
+      <nav class="nav-links">
+        <a href="/" class="">Home</a>
+<a href="/books/" class="active">Veliqa Books</a>
+<a href="/products/" class="">Digital Products</a>
+<a href="/tools/" class="">Free Tools</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+    <section class="hero" style="padding-bottom:24px;">
+      <div class="eyebrow">Veliqa Books · Author: Tarun Sharma</div>
+      <h1>Action-First Nonfiction eBooks</h1>
+      <p class="lead">Concise, practical books designed to solve one real problem clearly — available on Amazon Kindle and selected digital platforms.</p>
+    </section>
+
+    <section style="padding-top:12px;">
+      <div id="books-grid" class="grid"></div>
+    </section>
+
+    <script>
+      window.veliqaTrack && window.veliqaTrack('ViewContent', { content_category: 'Veliqa Books' });
+      fetch('/data/catalog.json').then(r => r.json()).then(data => {
+        const grid = document.getElementById('books-grid');
+        grid.innerHTML = data.books.map(b => {
+          const badgeClass = b.status === 'coming_soon' ? 'badge badge-soon' : 'badge';
+          const btns = [];
+          if (b.amazon_url) {
+            btns.push(`<a class="btn btn-primary btn-sm" href="${b.amazon_url}" target="_blank" rel="noopener" onclick="veliqaTrack('InitiateCheckout',{content_name:'${b.title.replace(/'/g,'')}',content_category:'Amazon KDP'})">Buy on Amazon Kindle</a>`);
+          }
+          if (b.gumroad_url) {
+            btns.push(`<a class="btn btn-secondary btn-sm" href="${b.gumroad_url}" target="_blank" rel="noopener" onclick="veliqaTrack('InitiateCheckout',{content_name:'${b.title.replace(/'/g,'')}',content_category:'Direct Digital'})">Get Digital Copy</a>`);
+          }
+          if (!btns.length) {
+            btns.push(`<span class="btn btn-secondary btn-sm btn-disabled">Publishing Soon on Amazon</span>`);
+          }
+          return `
+            <div class="card">
+              <div>
+                <div class="meta-row"><span class="tag">${b.tag}</span><span class="${badgeClass}">${b.badge}</span></div>
+                <h3>${b.title}</h3>
+                <div class="sub">${b.subtitle}</div>
+                <p class="desc">${b.description}</p>
+              </div>
+              <div class="card-foot">
+                <div class="price">${b.price_display} · By ${b.author}</div>
+                <div class="actions">${btns.join('')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      });
+    </script>
+    
+  </main>
+  <footer>
+    <div class="wrap foot-inner">
+      <div>© <span id="yr"></span> Veliqa &amp; Veliqa Books · Founded by Tarun Sharma</div>
+      <div><a href="/books/">Books</a> · <a href="/products/">Products</a> · <a href="/tools/">Free Tools</a></div>
+    </div>
+  </footer>
+  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>
