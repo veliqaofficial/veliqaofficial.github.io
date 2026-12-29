@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Veliqa 1-Click Upload Command Center</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0b0d12" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: rgba(255,255,255,0.1);
+      --text: #f3f5f9;
+      --muted: #9aa4b8;
+      --accent: #f5b942;
+      --accent-2: #38bdf8;
+      --success: #34d399;
+      --danger: #f87171;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(245,185,66,0.09), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11,13,18,0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #ff7b54); }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(52,211,153,0.12); color: var(--success); border: 1px solid rgba(52,211,153,0.3);
+    }
+    .hero { padding: 20px 0 14px; }
+    .hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+    }
+    .seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .seg-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--muted); border-radius: 12px; padding: 12px 8px;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; text-align: center;
+      transition: all 0.15s ease;
+    }
+    .seg-btn small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.75; margin-top: 2px; }
+    .seg-btn.active {
+      background: rgba(245,185,66,0.15); border-color: var(--accent); color: var(--accent);
+    }
+
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: #dbe2f0; margin-bottom: 6px; }
+    label span.opt { font-weight: 500; color: var(--muted); font-size: 0.76rem; }
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; color: var(--text);
+      font-size: 0.95rem; font-family: inherit; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 86px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .upload-box {
+      border: 1.5px dashed rgba(245,185,66,0.45); border-radius: 14px;
+      background: rgba(245,185,66,0.04); padding: 16px; text-align: center;
+      cursor: pointer; position: relative;
+    }
+    .upload-box input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-title { font-weight: 700; font-size: 0.92rem; color: var(--accent); }
+    .upload-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .preview-wrap {
+      margin-top: 12px; display: none; align-items: center; gap: 12px;
+      background: var(--surface-2); padding: 10px; border-radius: 12px; text-align: left;
+    }
+    .preview-wrap img {
+      width: 64px; height: 84px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); background: #0b0d12;
+    }
+    .preview-meta { flex: 1; font-size: 0.8rem; color: var(--muted); }
+    .preview-meta strong { color: var(--success); display: block; font-size: 0.85rem; }
+    .btn-clear-img {
+      background: rgba(248,113,113,0.15); color: var(--danger); border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+
+    .btn-publish {
+      width: 100%; border: none; border-radius: 14px; padding: 16px 20px;
+      background: linear-gradient(135deg, #f5b942, #f59e0b); color: #111318;
+      font-size: 1rem; font-weight: 800; cursor: pointer; letter-spacing: -0.01em;
+      box-shadow: 0 8px 24px rgba(245,185,66,0.25); transition: transform 0.12s ease, opacity 0.15s;
+    }
+    .btn-publish:active { transform: scale(0.985); }
+    .btn-publish:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status-box {
+      display: none; margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 0.88rem;
+    }
+    .status-box.loading { display: block; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: var(--accent-2); }
+    .status-box.ok { display: block; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.35); color: var(--success); }
+    .status-box.err { display: block; background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.35); color: var(--danger); }
+    .status-links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .status-links a {
+      display: inline-block; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
+      text-decoration: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+
+    .sec-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; font-size: 0.95rem; font-weight: 800;
+    }
+    .btn-mini {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .cat-list { display: flex; flex-direction: column; gap: 10px; }
+    .cat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .cat-info { min-width: 0; flex: 1; }
+    .cat-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-info small { color: var(--muted); font-size: 0.76rem; }
+    .cat-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-del { color: var(--danger); border-color: rgba(248,113,113,0.3); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top-bar">
+      <div class="brand"><span class="dot"></span>Veliqa Command Center</div>
+      <span class="pill">● Live Connected</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>1-Click Publish to veliqa.in</h1>
+      <p>Android-friendly publisher for Books, Digital Products &amp; Free Tools. Auto-optimizes cover images and commits directly to GitHub.</p>
+    </section>
+
+    <form id="publish-form" class="card">
+      <label>1. Select Target Page</label>
+      <div class="seg-grid" id="target-tabs">
+        <button type="button" class="seg-btn active" data-target="books">📚 Book<small>/books/</small></button>
+        <button type="button" class="seg-btn" data-target="products">⚡ Product<small>/products/</small></button>
+        <button type="button" class="seg-btn" data-target="tools">🛠️ Free Tool<small>/tools/</small></button>
+      </div>
+
+      <div class="field">
+        <label>2. Cover / Banner Image <span class="opt">(Optional · Auto-optimized &lt;120 KB to assets/uploads/)</span></label>
+        <div class="upload-box" id="upload-box">
+          <input type="file" id="cover-file" accept="image/*" />
+          <div class="upload-title">Tap to Pick Cover / Banner from Phone</div>
+          <div class="upload-sub">JPG, PNG, or WebP · Automatically resized &amp; compressed on your device</div>
+        </div>
+        <div class="preview-wrap" id="preview-wrap">
+          <img id="preview-img" alt="Cover preview" />
+          <div class="preview-meta">
+            <strong id="preview-stats">Optimized</strong>
+            <span id="preview-name"></span>
+          </div>
+          <button type="button" class="btn-clear-img" id="clear-img">Remove</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-title">Title *</label>
+        <input type="text" id="f-title" required placeholder="e.g. The 30-Day No-Spend Challenge: Save $1,000+" />
+      </div>
+
+      <div class="field">
+        <label for="f-subtitle">Subtitle <span class="opt">(Optional)</span></label>
+        <input type="text" id="f-subtitle" placeholder="e.g. Stop Impulse Buying &amp; Build Real Savings" />
+      </div>
+
+      <div class="row-2">
+        <div class="field" id="price-wrap">
+          <label for="f-price">Price</label>
+          <input type="text" id="f-price" placeholder="e.g. $2.99 or ₹499" value="$2.99" />
+        </div>
+        <div class="field">
+          <label for="f-tag">Category Tag <span class="opt">(Optional)</span></label>
+          <input type="text" id="f-tag" placeholder="e.g. Personal Finance · Amazon KDP" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-buy-link" id="lbl-buy-link">Amazon KDP / Buy Link</label>
+        <input type="url" id="f-buy-link" placeholder="https://www.amazon.com/dp/..." />
+      </div>
+
+      <div class="field">
+        <label for="f-desc">Short Description *</label>
+        <textarea id="f-desc" required placeholder="1-2 crisp sentences explaining who this is for and the core result..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-bonus">Bonus PDF / Free Checklist Link <span class="opt">(Optional)</span></label>
+        <input type="url" id="f-bonus" placeholder="https://drive.google.com/... or https://veliqa.in/..." />
+      </div>
+
+      <input type="hidden" id="f-existing-cover" value="" />
+      <input type="hidden" id="f-edit-id" value="" />
+
+      <button type="submit" class="btn-publish" id="btn-submit">🚀 1-Click Publish to veliqa.in</button>
+      <div class="status-box" id="status-box"></div>
+    </form>
+
+    <section class="card">
+      <div class="sec-title">
+        <span>Live Listings (<span id="list-label">/books/</span>)</span>
+        <button type="button" class="btn-mini" id="btn-refresh">↻ Refresh</button>
+      </div>
+      <div class="cat-list" id="cat-list">
+        <div style="color:var(--muted);font-size:0.85rem;">Loading live catalog from GitHub...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WEBHOOK_URL = "https://cloud.activepieces.com/api/v1/webhooks/F9fHVTSYnlBnW2ED0OmNB/sync";
+    let activeTarget = "books";
+    let optimizedBase64 = "";
+    let optimizedFilename = "";
+    let liveCatalog = { books: [], products: [], tools: [] };
+
+    const targetMeta = {
+      books: {
+        priceDefault: "$2.99",
+        pricePlaceholder: "e.g. $2.99",
+        linkLabel: "Amazon KDP / Buy Link",
+        linkPlaceholder: "https://www.amazon.com/dp/...",
+        tagPlaceholder: "e.g. Personal Finance · Amazon KDP",
+        maxWidth: 800
+      },
+      products: {
+        priceDefault: "₹499",
+        pricePlaceholder: "e.g. ₹499 (UPI / Card) or $9",
+        linkLabel: "Buy Link (Razorpay / Gumroad)",
+        linkPlaceholder: "https://rzp.io/... or https://veliqaaialab.gumroad.com/...",
+        tagPlaceholder: "e.g. Google Sheets · Digital OS",
+        maxWidth: 1000
+      },
+      tools: {
+        priceDefault: "Free",
+        pricePlaceholder: "Free",
+        linkLabel: "Tool Live URL *",
+        linkPlaceholder: "https://veliqa.in/tools/...",
+        tagPlaceholder: "e.g. Free Interactive Tool",
+        maxWidth: 1000
+      }
+    };
+
+    function setStatus(type, html) {
+      const box = document.getElementById("status-box");
+      box.className = "status-box " + type;
+      box.innerHTML = html;
+    }
+
+    function switchTarget(target) {
+      activeTarget = target;
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === target);
+      });
+      const m = targetMeta[target];
+      document.getElementById("lbl-buy-link").textContent = m.linkLabel;
+      document.getElementById("f-buy-link").placeholder = m.linkPlaceholder;
+      document.getElementById("f-price").placeholder = m.pricePlaceholder;
+      document.getElementById("f-tag").placeholder = m.tagPlaceholder;
+      document.getElementById("price-wrap").style.display = target === "tools" ? "none" : "block";
+      if (!document.getElementById("f-edit-id").value) {
+        document.getElementById("f-price").value = target === "tools" ? "" : m.priceDefault;
+      }
+      document.getElementById("list-label").textContent = "/" + target + "/";
+      renderList();
+    }
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTarget(btn.dataset.target));
+    });
+
+    // Client-side image optimization for Android
+    document.getElementById("cover-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const origKB = Math.round(file.size / 1024);
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = targetMeta[activeTarget].maxWidth || 900;
+          let w = img.width, h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let quality = 0.82;
+          let dataUrl = canvas.toDataURL("image/jpeg", quality);
+          while (dataUrl.length * 0.75 > 140000 && quality > 0.45) {
+            quality -= 0.1;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          }
+          const optKB = Math.round((dataUrl.length * 0.75) / 1024);
+          optimizedBase64 = dataUrl.split(",")[1];
+          optimizedFilename = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+          document.getElementById("preview-img").src = dataUrl;
+          document.getElementById("preview-stats").textContent = `Optimized: ${origKB} KB → ${optKB} KB (${w}×${h})`;
+          document.getElementById("preview-name").textContent = optimizedFilename;
+          document.getElementById("preview-wrap").style.display = "flex";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("clear-img").addEventListener("click", () => {
+      optimizedBase64 = "";
+      optimizedFilename = "";
+      document.getElementById("cover-file").value = "";
+      document.getElementById("f-existing-cover").value = "";
+      document.getElementById("preview-wrap").style.display = "none";
+    });
+
+    async function apiCall(payload) {
+      const res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { throw new Error(text || "Invalid server response"); }
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || "Request failed (" + res.status + ")");
+      }
+      return data;
+    }
+
+    async function loadCatalog() {
+      const list = document.getElementById("cat-list");
+      list.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">Syncing live catalog...</div>';
+      try {
+        const data = await apiCall({ action: "get_catalog" });
+        liveCatalog = data.catalog || { books: [], products: [], tools: [] };
+        renderList();
+      } catch (err) {
+        list.innerHTML = `<div style="color:var(--danger);font-size:0.85rem;">Could not load catalog: ${err.message}</div>`;
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById("cat-list");
+      const items = liveCatalog[activeTarget] || [];
+      if (!items.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">No items in this section yet.</div>';
+        return;
+      }
+      list.innerHTML = items.map(it => `
+        <div class="cat-item">
+          <div class="cat-info">
+            <strong>${it.title}</strong>
+            <small>${it.price_display || it.tag || it.id}${it.cover_image ? ' · 🖼️ Cover' : ''}</small>
+          </div>
+          <div class="cat-btns">
+            <button type="button" class="btn-mini" onclick="editItem('${it.id}')">Edit</button>
+            <button type="button" class="btn-mini btn-del" onclick="deleteItem('${it.id}', '${(it.title || '').replace(/'/g, '')}')">Del</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.editItem = (id) => {
+      const it = (liveCatalog[activeTarget] || []).find(x => x.id === id);
+      if (!it) return;
+      document.getElementById("f-edit-id").value = it.id;
+      document.getElementById("f-title").value = it.title || "";
+      document.getElementById("f-subtitle").value = it.subtitle || "";
+      document.getElementById("f-price").value = it.price_display || "";
+      document.getElementById("f-tag").value = it.tag || "";
+      document.getElementById("f-buy-link").value = it.amazon_url || it.razorpay_url || it.gumroad_url || it.url || "";
+      document.getElementById("f-desc").value = it.description || "";
+      document.getElementById("f-bonus").value = it.bonus_pdf_url || "";
+      document.getElementById("f-existing-cover").value = it.cover_image || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setStatus("loading", `Editing <b>${it.title}</b> — update any field and tap Publish to save.`);
+    };
+
+    window.deleteItem = async (id, title) => {
+      if (!confirm(`Remove "${title}" from veliqa.in/${activeTarget}/?`)) return;
+      setStatus("loading", `Removing "${title}" from catalog.json...`);
+      try {
+        await apiCall({ action: "delete_item", target: activeTarget, id });
+        setStatus("ok", `Removed "${title}". GitHub Pages will update in ~30–60 seconds.`);
+        await loadCatalog();
+      } catch (err) {
+        setStatus("err", "Delete failed: " + err.message);
+      }
+    };
+
+    document.getElementById("publish-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit");
+      const title = document.getElementById("f-title").value.trim();
+      if (!title) return;
+
+      btn.disabled = true;
+      try {
+        let coverPath = document.getElementById("f-existing-cover").value.trim();
+        if (optimizedBase64) {
+          setStatus("loading", "⏳ Step 1/2: Uploading optimized cover image to GitHub assets/uploads/...");
+          const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "cover";
+          const imgRes = await apiCall({
+            action: "upload_image",
+            slug,
+            ext: "jpg",
+            base64: optimizedBase64
+          });
+          coverPath = imgRes.public_path;
+        }
+
+        setStatus("loading", "⏳ Updating data/catalog.json and committing to veliqa.in...");
+        const pubRes = await apiCall({
+          action: "publish_item",
+          target: activeTarget,
+          id: document.getElementById("f-edit-id").value.trim() || undefined,
+          title,
+          subtitle: document.getElementById("f-subtitle").value.trim(),
+          price: document.getElementById("f-price").value.trim(),
+          tag: document.getElementById("f-tag").value.trim(),
+          buy_link: document.getElementById("f-buy-link").value.trim(),
+          description: document.getElementById("f-desc").value.trim(),
+          bonus_pdf_url: document.getElementById("f-bonus").value.trim(),
+          cover_image: coverPath
+        });
+
+        setStatus("ok", `
+          <strong>✅ Published to veliqa.in!</strong><br/>
+          GitHub Pages rebuilds automatically in ~30–60 seconds.
+          <div class="status-links">
+            <a href="${pubRes.live_page_url}" target="_blank" rel="noopener">Open Live Page →</a>
+            ${pubRes.commit_url ? `<a href="${pubRes.commit_url}" target="_blank" rel="noopener">View Commit</a>` : ''}
+            ${coverPath ? `<a href="https://veliqa.in${coverPath}" target="_blank" rel="noopener">View Cover</a>` : ''}
+          </div>
+        `);
+
+        // Reset form
+        e.target.reset();
+        document.getElementById("f-edit-id").value = "";
+        document.getElementById("f-existing-cover").value = "";
+        optimizedBase64 = "";
+        optimizedFilename = "";
+        document.getElementById("preview-wrap").style.display = "none";
+        switchTarget(activeTarget);
+        await loadCatalog();
+      } catch (err) {
+        setStatus("err", "❌ Publish failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", loadCatalog);
+    loadCatalog();
+  </script>
+</body>
+</html>
