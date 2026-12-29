@@ -8,22 +8,6 @@
   },
   "books": [
     {
-      "id": "e2e-verify-test-book",
-      "title": "E2E Verification Test Book",
-      "subtitle": "End-to-End Verification Subtitle",
-      "author": "Tarun Sharma",
-      "publisher": "Veliqa Books",
-      "tag": "Verification Test",
-      "status": "live",
-      "badge": "Available Now",
-      "description": "Temporary automated E2E verification test item. Will be deleted immediately.",
-      "amazon_url": "https://www.amazon.com/dp/B0TESTVERIFY",
-      "gumroad_url": "",
-      "price_display": "$2.99",
-      "cover_image": "/assets/uploads/e2e-verify-test-my8lltma.jpg",
-      "bonus_pdf_url": "https://veliqa.in/bonus/"
-    },
-    {
       "id": "dopamine-detox-overthinkers",
       "title": "Dopamine Detox for Overthinkers",
       "subtitle": "A Practical, Science-Backed Reset to Reclaim Deep Focus & Calm",
