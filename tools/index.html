@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Interactive Tools — Veliqa</title>
   <meta name="description" content="Free browser-based calculators, SaaS stack planners, and productivity micro-tools by Veliqa." />
-  <!-- Paste Pinterest / Meta Domain Verification meta tag below when needed -->
   <link rel="stylesheet" href="/assets/style.css" />
   <script src="/assets/pixel.js"></script>
 </head>
@@ -15,14 +14,13 @@
       <a class="logo" href="/"><span class="logo-dot"></span>Veliqa</a>
       <nav class="nav-links">
         <a href="/" class="">Home</a>
-<a href="/books/" class="">Veliqa Books</a>
-<a href="/products/" class="">Digital Products</a>
-<a href="/tools/" class="active">Free Tools</a>
+        <a href="/books/" class="">Veliqa Books</a>
+        <a href="/products/" class="">Digital Products</a>
+        <a href="/tools/" class="active">Free Tools</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    
     <section class="hero" style="padding-bottom:24px;">
       <div class="eyebrow">100% Free · No Sign-Up</div>
       <h1>Veliqa Free Micro-Tools</h1>
@@ -34,25 +32,35 @@
     </section>
 
     <script>
-      fetch('/data/catalog.json').then(r => r.json()).then(data => {
+      fetch('/data/catalog.json?v=' + Date.now()).then(r => r.json()).then(data => {
         const grid = document.getElementById('tools-grid');
-        grid.innerHTML = data.tools.map(t => `
-          <div class="card">
-            <div>
-              <div class="meta-row"><span class="tag">${t.tag}</span><span class="badge">Free</span></div>
-              <h3>${t.title}</h3>
-              <p class="desc">${t.description}</p>
-            </div>
-            <div class="card-foot">
-              <div class="actions">
-                <a class="btn btn-primary btn-sm" href="${t.url}" target="_blank" rel="noopener">Launch Tool →</a>
+        grid.innerHTML = (data.tools || []).map(t => {
+          const coverHtml = t.cover_image
+            ? `<div class="card-cover"><img src="${t.cover_image}" alt="${t.title}" loading="lazy" /></div>`
+            : '';
+          const bonusBtn = t.bonus_pdf_url
+            ? `<a class="btn btn-outline btn-sm" href="${t.bonus_pdf_url}" target="_blank" rel="noopener">Free Bonus PDF</a>`
+            : '';
+          return `
+            <div class="card">
+              <div>
+                ${coverHtml}
+                <div class="meta-row"><span class="tag">${t.tag || 'Free Interactive Tool'}</span><span class="badge">Free</span></div>
+                <h3>${t.title}</h3>
+                ${t.subtitle ? `<div class="sub">${t.subtitle}</div>` : ''}
+                <p class="desc">${t.description || ''}</p>
+              </div>
+              <div class="card-foot">
+                <div class="actions">
+                  <a class="btn btn-primary btn-sm" href="${t.url || '#'}" target="_blank" rel="noopener">Launch Tool →</a>
+                  ${bonusBtn}
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       });
     </script>
-    
   </main>
   <footer>
     <div class="wrap foot-inner">
