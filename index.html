@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veliqa — Practical Books, Digital Systems & Free Tools</title>
+  <meta name="description" content="Official Veliqa brand hub for Amazon KDP eBooks (Veliqa Books by Tarun Sharma), digital templates, Google Sheet OS products, and free micro-tools." />
+  <!-- Paste Pinterest / Meta Domain Verification meta tag below when needed -->
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script src="/assets/pixel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="/"><span class="logo-dot"></span>Veliqa</a>
+      <nav class="nav-links">
+        <a href="/" class="active">Home</a>
+<a href="/books/" class="">Veliqa Books</a>
+<a href="/products/" class="">Digital Products</a>
+<a href="/tools/" class="">Free Tools</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+    <section class="hero">
+      <div class="eyebrow">Veliqa Official Brand Hub</div>
+      <h1>Practical Books, Digital Systems &amp; Free Tools Built for Real Results.</h1>
+      <p class="lead">Explore concise, action-first eBooks from <strong>Veliqa Books</strong> (by Tarun Sharma), ready-to-use business spreadsheets, and free browser tools — all in one place.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/books/">Browse Veliqa Books</a>
+        <a class="btn btn-secondary" href="/products/">Explore Digital Products</a>
+        <a class="btn btn-outline" href="/tools/">Try Free Tools</a>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid">
+        <div class="card pillar">
+          <div>
+            <span class="tag">01 · VELIQA BOOKS</span>
+            <h3>Amazon KDP eBooks</h3>
+            <p class="desc">Focused, no-fluff nonfiction guides on focus, habits, AI productivity, and modern life — published under Veliqa Books by Tarun Sharma.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/books/">View All Books →</a>
+        </div>
+        <div class="card pillar">
+          <div>
+            <span class="tag">02 · DIGITAL SYSTEMS</span>
+            <h3>Sheets, OS &amp; Templates</h3>
+            <p class="desc">Commercial-grade Google Sheets, profit trackers, and founder ledgers available via instant UPI/Card (Razorpay) or Gumroad.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/products/">View All Products →</a>
+        </div>
+        <div class="card pillar">
+          <div>
+            <span class="tag">03 · FREE MICRO-TOOLS</span>
+            <h3>Instant Browser Utilities</h3>
+            <p class="desc">100% free interactive calculators and stack planners that run directly in your mobile or desktop browser with zero sign-up.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/tools/">Open Free Tools →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div>
+          <h2>Featured Releases</h2>
+          <p>Latest books and digital systems from the Veliqa catalog.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/products/">See Full Catalog</a>
+      </div>
+      <div id="featured-grid" class="grid"></div>
+    </section>
+
+    <script>
+      fetch('/data/catalog.json').then(r => r.json()).then(data => {
+        const grid = document.getElementById('featured-grid');
+        const items = [
+          ...data.products.slice(0, 2).map(p => ({
+            tag: p.tag, badge: p.badge, title: p.title, desc: p.description,
+            price: p.price_display, href: '/products/', cta: 'View Product'
+          })),
+          ...data.books.slice(0, 1).map(b => ({
+            tag: b.tag, badge: b.badge, title: b.title, desc: b.description,
+            price: b.price_display, href: '/books/', cta: 'View Book'
+          }))
+        ];
+        grid.innerHTML = items.map(it => `
+          <div class="card">
+            <div>
+              <div class="meta-row"><span class="tag">${it.tag}</span><span class="badge">${it.badge}</span></div>
+              <h3>${it.title}</h3>
+              <p class="desc">${it.desc}</p>
+            </div>
+            <div class="card-foot">
+              <div class="price">${it.price}</div>
+              <div class="actions"><a class="btn btn-primary btn-sm" href="${it.href}">${it.cta}</a></div>
+            </div>
+          </div>
+        `).join('');
+      });
+    </script>
+    
+  </main>
+  <footer>
+    <div class="wrap foot-inner">
+      <div>© <span id="yr"></span> Veliqa &amp; Veliqa Books · Founded by Tarun Sharma</div>
+      <div><a href="/books/">Books</a> · <a href="/products/">Products</a> · <a href="/tools/">Free Tools</a></div>
+    </div>
+  </footer>
+  <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>
