@@ -8,6 +8,22 @@
   },
   "books": [
     {
+      "id": "the-30-day-no-spend-challenge-save-1-000",
+      "title": "The 30-Day No-Spend Challenge: Save $1,000+",
+      "subtitle": "",
+      "author": "Tarun Sharma",
+      "publisher": "Veliqa Books",
+      "tag": "Personal Finance",
+      "status": "live",
+      "badge": "Available on Kindle & Paperback",
+      "description": "Stop impulse buying, break emotional spending, and save $1,000+ in 30 days with daily checklists, pantry resets, bill-negotiation scripts, and a 3-bucket payday system.",
+      "amazon_url": "https://www.amazon.com/dp/B0HY9B7H5X",
+      "gumroad_url": "",
+      "price_display": "$2.99",
+      "cover_image": "/assets/uploads/the-30-day-no-spend-challenge-save-1-000-my9ld50f.jpg",
+      "bonus_pdf_url": "https://veliqa.in/tools"
+    },
+    {
       "id": "dopamine-detox-overthinkers",
       "title": "Dopamine Detox for Overthinkers",
       "subtitle": "A Practical, Science-Backed Reset to Reclaim Deep Focus & Calm",
