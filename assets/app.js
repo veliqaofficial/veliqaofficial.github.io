@@ -1,5 +1,30 @@
-/* Veliqa Live Catalog & Editorial UI Engine */
+/* Veliqa Live Catalog, Smart Geo-Routing & Universal Amazon ASIN Engine */
 (function () {
+  const AMAZON_DOMAINS = {
+    IN: { domain: 'amazon.in', label: 'Amazon.in' },
+    US: { domain: 'amazon.com', label: 'Amazon.com' },
+    GB: { domain: 'amazon.co.uk', label: 'Amazon.co.uk' },
+    UK: { domain: 'amazon.co.uk', label: 'Amazon.co.uk' },
+    CA: { domain: 'amazon.ca', label: 'Amazon.ca' },
+    AU: { domain: 'amazon.com.au', label: 'Amazon.com.au' },
+    DE: { domain: 'amazon.de', label: 'Amazon.de' },
+    FR: { domain: 'amazon.fr', label: 'Amazon.fr' },
+    ES: { domain: 'amazon.es', label: 'Amazon.es' },
+    IT: { domain: 'amazon.it', label: 'Amazon.it' },
+    JP: { domain: 'amazon.co.jp', label: 'Amazon.co.jp' },
+    NL: { domain: 'amazon.nl', label: 'Amazon.nl' },
+    SE: { domain: 'amazon.se', label: 'Amazon.se' },
+    PL: { domain: 'amazon.pl', label: 'Amazon.pl' },
+    BR: { domain: 'amazon.com.br', label: 'Amazon.com.br' },
+    MX: { domain: 'amazon.com.mx', label: 'Amazon.com.mx' },
+    SG: { domain: 'amazon.sg', label: 'Amazon.sg' },
+    AE: { domain: 'amazon.ae', label: 'Amazon.ae' }
+  };
+
+  const GEO_CACHE_KEY = 'veliqa_geo_country_v1';
+  const REGION_OVERRIDE_KEY = 'veliqa_user_region_v1';
+  const GEO_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
   const FALLBACK_CATALOG = {
     books: [
       {
@@ -7,8 +32,11 @@
         title: 'Dopamine Detox for Overthinkers',
         subtitle: 'A Practical, Science-Backed Reset to Reclaim Deep Focus & Calm',
         tag: 'Self-Help · Amazon KDP',
+        market: 'BOTH',
         status: 'coming_soon',
         badge: 'Launching on Kindle',
+        price_inr: '₹199',
+        price_usd: '$2.99',
         price: '$2.99',
         description: 'Break the infinite scroll loop, quiet mental noise, and rebuild sustained focus in 14 practical days without extreme monk-mode rules.',
         highlights: [
@@ -23,6 +51,7 @@
         title: 'The Ultimate AI Prompt Bible',
         subtitle: 'High-Leverage Frameworks & Tested Prompts for Creators and Solopreneurs',
         tag: 'AI & Productivity',
+        market: 'BOTH',
         status: 'live',
         badge: 'Available Now',
         price: 'Gumroad',
@@ -39,6 +68,7 @@
         title: 'The 14-Day Screen-Free Parenting Blueprint',
         subtitle: 'Calm, Practical Daily Routines to Reduce Kids’ Screen Battles',
         tag: 'Parenting · Blueprint',
+        market: 'IN',
         status: 'live',
         badge: 'Available Now',
         price: 'Topmate',
@@ -57,7 +87,9 @@
         title: 'Indian E-commerce & Instagram Seller Profit OS',
         subtitle: '7-Tab Google Sheet OS + Dual-Language (English & Hindi) Delivery Kit',
         tag: 'Google Sheets · India D2C / Meesho / Shopify',
+        market: 'IN',
         badge: 'Flagship India OS',
+        price_inr: '₹499 (UPI / Card)',
         price: '₹499 (UPI / Card)',
         description: 'Built specifically for Indian D2C, Meesho, Shopify, and Instagram sellers to track real net profit after COD fees, RTO losses, ad spend, and courier leakage.',
         highlights: [
@@ -72,7 +104,9 @@
         title: 'The $0-to-$1k MRR Micro-SaaS Operations Ledger',
         subtitle: 'Complete Indie Founder Financial & Growth Tracking System',
         tag: 'Digital System · Global',
+        market: 'BOTH',
         badge: 'Live on Gumroad',
+        price_usd: '$9 (Free Lite Available)',
         price: '$9 (Free Lite Available)',
         description: 'A clean, founder-first operations ledger to track Monthly Recurring Revenue, churn, SaaS tool expenses, and runway clarity from $0 to $1,000 MRR.',
         highlights: [
@@ -90,6 +124,7 @@
         title: 'SaaS Alternative Stack Builder & Migration Planner',
         subtitle: 'Compare costly SaaS subscriptions against lean, budget-friendly alternatives and plan your migration.',
         tag: 'Free Interactive Tool',
+        market: 'BOTH',
         badge: '100% Free · Browser Tool',
         price: 'Free',
         url: 'https://veliqaofficial.github.io/my-ai-tests-/tools/saas-alternative-stack-builder.html'
@@ -99,6 +134,7 @@
         title: 'Veliqa Free Micro-Tools Hub',
         subtitle: 'Central directory of all free Veliqa calculators, planners, and lightweight creator utilities.',
         tag: 'Tools Directory',
+        market: 'BOTH',
         badge: '100% Free · Live Hub',
         price: 'Free',
         url: 'https://veliqa-free-tools.veliqa-official1.workers.dev/'
@@ -113,7 +149,7 @@
     },
     {
       q: 'Can I pay using UPI in India or international cards?',
-      a: 'Yes. Digital products and books are distributed through Gumroad, Topmate, and Amazon KDP—supporting Indian UPI/Cards as well as international debit/credit cards and PayPal.'
+      a: 'Yes. Digital products and books are distributed through Amazon KDP (automatically routed to your local Amazon.in, Amazon.com, or regional store), Razorpay, Topmate, and Gumroad—supporting Indian UPI/Cards as well as international cards and PayPal.'
     },
     {
       q: 'How quickly do I receive my files after purchasing?',
@@ -136,31 +172,211 @@
     { cls: 'book-cover-charcoal', accent: '#DBC895' }
   ];
 
+  function extractAsin(input) {
+    if (!input) return '';
+    const str = String(input).trim();
+    if (/^[A-Z0-9]{10}$/i.test(str) && /^B0|^\d{9}[0-9X]/i.test(str)) {
+      return str.toUpperCase();
+    }
+    const patterns = [
+      /\/dp\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+      /\/gp\/product\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+      /\/product\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+      /\/ASIN\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+      /[?&]asin=([A-Z0-9]{10})(?:&|$)/i
+    ];
+    for (const rx of patterns) {
+      const m = str.match(rx);
+      if (m && m[1]) return m[1].toUpperCase();
+    }
+    return '';
+  }
+
+  function getAmazonStore(countryCode, region) {
+    const cc = String(countryCode || '').toUpperCase();
+    if (region === 'IN') return AMAZON_DOMAINS.IN;
+    if (cc && cc !== 'IN' && AMAZON_DOMAINS[cc]) return AMAZON_DOMAINS[cc];
+    return AMAZON_DOMAINS.US;
+  }
+
+  function buildLocalizedAmazonUrl(asin, countryCode, region) {
+    if (!asin) return '';
+    const store = getAmazonStore(countryCode, region);
+    return `https://www.${store.domain}/dp/${asin}`;
+  }
+
+  function detectInitialRegion() {
+    // Layer 0: Explicit URL override for paid ads (?region=IN or ?region=GLOBAL or ?country=GB)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qRegion = (params.get('region') || '').toUpperCase();
+      const qCountry = (params.get('country') || '').toUpperCase();
+      if (qRegion === 'IN' || qRegion === 'INDIA') {
+        return { region: 'IN', country: 'IN', source: 'url' };
+      }
+      if (qRegion === 'GLOBAL' || qRegion === 'US' || qRegion === 'INTL') {
+        return { region: 'GLOBAL', country: qCountry || 'US', source: 'url' };
+      }
+      if (qCountry) {
+        return { region: qCountry === 'IN' ? 'IN' : 'GLOBAL', country: qCountry, source: 'url' };
+      }
+    } catch (e) {}
+
+    // Layer 1: Saved manual user switch
+    try {
+      const saved = localStorage.getItem(REGION_OVERRIDE_KEY);
+      if (saved === 'IN') return { region: 'IN', country: 'IN', source: 'manual' };
+      if (saved === 'GLOBAL') return { region: 'GLOBAL', country: getCachedCountry() || 'US', source: 'manual' };
+    } catch (e) {}
+
+    // Layer 2: Cached Geo-IP country
+    const cachedCC = getCachedCountry();
+    if (cachedCC) {
+      return { region: cachedCC === 'IN' ? 'IN' : 'GLOBAL', country: cachedCC, source: 'cache' };
+    }
+
+    // Layer 3: Instant 0ms Timezone check (zero flicker for India visitors)
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (/^(Asia\/Kolkata|Asia\/Calcutta)$/i.test(tz)) {
+        return { region: 'IN', country: 'IN', source: 'timezone' };
+      }
+    } catch (e) {}
+
+    return { region: 'GLOBAL', country: 'US', source: 'default' };
+  }
+
+  function getCachedCountry() {
+    try {
+      const raw = localStorage.getItem(GEO_CACHE_KEY);
+      if (!raw) return '';
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.country && (Date.now() - parsed.ts) < GEO_CACHE_TTL_MS) {
+        return String(parsed.country).toUpperCase();
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function fetchGeoCountryIfNeeded(currentGeo) {
+    if (currentGeo.source === 'url' || currentGeo.source === 'manual' || currentGeo.source === 'cache') {
+      return null;
+    }
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3200) : null;
+      const res = await fetch('https://get.geojs.io/v1/ip/country.json', {
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const cc = String(data && data.country || '').toUpperCase().trim();
+      if (!cc || cc.length !== 2) return null;
+      try {
+        localStorage.setItem(GEO_CACHE_KEY, JSON.stringify({ country: cc, ts: Date.now() }));
+      } catch (e) {}
+      return { region: cc === 'IN' ? 'IN' : 'GLOBAL', country: cc, source: 'geoip' };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function inferMarket(raw, type) {
+    const explicit = String(raw.market || '').toUpperCase().trim();
+    if (explicit === 'IN' || explicit === 'GLOBAL' || explicit === 'BOTH') return explicit;
+    if (type === 'tools') return 'BOTH';
+
+    const hasAmazon = Boolean(raw.amazon_asin || extractAsin(raw.amazon_url || raw.buy_link || raw.url || ''));
+    if (hasAmazon) return 'BOTH';
+
+    const text = [raw.id, raw.title, raw.tag, raw.badge].join(' ').toLowerCase();
+    const priceStr = String(raw.price_display || raw.price || '');
+    const hasInrOnly = Boolean(raw.price_inr || /₹|inr|upi/i.test(priceStr)) && !Boolean(raw.price_usd || /\$/i.test(priceStr));
+    const hasIndiaCheckoutOnly = Boolean(raw.razorpay_url || /topmate\.io/i.test(raw.url || raw.buy_link || '')) && !Boolean(raw.gumroad_url);
+
+    if (/\b(indian|india|meesho|hindi|hinglish|rupee|upi)\b/i.test(text) && !raw.price_usd) {
+      return 'IN';
+    }
+    if (hasInrOnly || hasIndiaCheckoutOnly) return 'IN';
+    return 'BOTH';
+  }
+
   function resolveAssetUrl(path, rootPrefix) {
     if (!path) return '';
     if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
     return rootPrefix + path.replace(/^\/+/, '');
   }
 
-  function normalizeItem(raw, type, idx, rootPrefix) {
-    const primaryUrl = raw.buy_link || raw.gumroad_url || raw.amazon_url || raw.topmate_url || raw.url || raw.link || (type === 'books' ? rootPrefix + 'books/' : rootPrefix);
-    const secondaryUrl = raw.free_lite_url || raw.bonus_pdf_url || raw.bonus_link || null;
-    const secondaryLabel = raw.free_lite_url ? 'Try Free Lite ($0) ↗' : (secondaryUrl ? 'Bonus PDF ↗' : null);
-    const price = raw.price || (raw.price_inr ? `₹${raw.price_inr}` : (raw.price_usd ? `$${raw.price_usd}` : (type === 'tools' ? 'Free' : 'Digital')));
-    const isFree = type === 'tools' || /free/i.test(String(price)) || Boolean(raw.free_lite_url);
+  function formatPriceVal(val, sym) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (!s) return '';
+    return /^[0-9]/.test(s) ? `${sym}${s}` : s;
+  }
+
+  function normalizeItem(raw, type, idx, rootPrefix, geo) {
+    const region = (geo && geo.region) || 'GLOBAL';
+    const country = (geo && geo.country) || (region === 'IN' ? 'IN' : 'US');
+    const market = inferMarket(raw, type);
+
+    const asin = extractAsin(raw.amazon_asin || raw.amazon_url || raw.buy_link || raw.url || '');
+    const localizedAmazonUrl = asin ? buildLocalizedAmazonUrl(asin, country, region) : '';
+    const amazonStore = getAmazonStore(country, region);
+
+    const basePrice = raw.price_display || raw.price || '';
+    const inrPrice = formatPriceVal(raw.price_inr, '₹');
+    const usdPrice = formatPriceVal(raw.price_usd, '$');
+    let price = basePrice;
+    if (region === 'IN') {
+      price = inrPrice || basePrice || usdPrice || (type === 'tools' ? 'Free' : 'Digital');
+    } else {
+      price = usdPrice || basePrice || inrPrice || (type === 'tools' ? 'Free' : 'Digital');
+    }
+
+    let primaryUrl = '';
+    if (type === 'tools') {
+      primaryUrl = raw.url || raw.buy_link || raw.link || rootPrefix + 'tools/';
+    } else if (type === 'books') {
+      if (localizedAmazonUrl) {
+        primaryUrl = localizedAmazonUrl;
+      } else if (region === 'IN') {
+        primaryUrl = raw.razorpay_url || raw.topmate_url || raw.amazon_url || raw.buy_link || raw.gumroad_url || raw.url || (rootPrefix + 'books/');
+      } else {
+        primaryUrl = raw.amazon_url || raw.gumroad_url || raw.buy_link || raw.url || raw.razorpay_url || (rootPrefix + 'books/');
+      }
+    } else {
+      // Digital OS / Products
+      if (region === 'IN') {
+        primaryUrl = raw.razorpay_url || raw.topmate_url || localizedAmazonUrl || raw.buy_link || raw.gumroad_url || raw.url || rootPrefix;
+      } else {
+        primaryUrl = raw.gumroad_url || localizedAmazonUrl || raw.buy_link || raw.url || raw.razorpay_url || rootPrefix;
+      }
+    }
+
+    const secondaryUrl = raw.free_lite_url || raw.free_url || raw.bonus_pdf_url || raw.bonus_link || null;
+    const secondaryLabel = (raw.free_lite_url || raw.free_url)
+      ? (region === 'IN' ? 'Try Free Lite (₹0) ↗' : 'Try Free Lite ($0) ↗')
+      : (secondaryUrl ? 'Bonus PDF ↗' : null);
+
+    const isFree = type === 'tools' || /free/i.test(String(price)) || Boolean(raw.free_lite_url || raw.free_url);
     const theme = COVER_THEMES[idx % COVER_THEMES.length];
 
     let primaryLabel = 'View Details ↗';
     if (type === 'tools') primaryLabel = 'Launch Tool ↗';
+    else if (localizedAmazonUrl && primaryUrl === localizedAmazonUrl) primaryLabel = `Buy on ${amazonStore.label} ↗`;
+    else if (/amazon|amzn/i.test(primaryUrl)) primaryLabel = `Read on ${amazonStore.label} ↗`;
+    else if (/rzp\.io|razorpay/i.test(primaryUrl)) primaryLabel = `Get via UPI / Card (${price}) ↗`;
     else if (/gumroad/i.test(primaryUrl)) primaryLabel = 'Get on Gumroad ↗';
     else if (/topmate/i.test(primaryUrl)) primaryLabel = 'Get on Topmate ↗';
-    else if (/amazon|amzn/i.test(primaryUrl)) primaryLabel = 'Read on Kindle ↗';
     else if (raw.status === 'coming_soon') primaryLabel = 'Launch Details ↗';
     else if (type === 'products') primaryLabel = `Get System (${price}) ↗`;
 
     return {
       id: raw.id || `${type}-${idx}`,
       type,
+      market,
+      asin,
       title: raw.title || 'Untitled',
       subtitle: raw.subtitle || raw.short_description || raw.description || '',
       description: raw.description || raw.short_description || raw.subtitle || '',
@@ -292,10 +508,12 @@
   }
 
   window.initVeliqaSite = async function (config) {
-    const pageType = (config && config.page) || 'home'; // 'home' | 'books' | 'products' | 'tools'
+    const pageType = (config && config.page) || 'home';
     const rootPrefix = (config && config.rootPrefix) || './';
 
     const state = {
+      rawData: FALLBACK_CATALOG,
+      geo: detectInitialRegion(),
       books: [],
       products: [],
       tools: [],
@@ -340,37 +558,99 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 2800);
     }
 
+    function ensureRegionButton() {
+      let btn = document.getElementById('regionToggleBtn');
+      if (!btn) {
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (themeBtn && themeBtn.parentNode) {
+          btn = document.createElement('button');
+          btn.id = 'regionToggleBtn';
+          btn.type = 'button';
+          btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border';
+          btn.style.backgroundColor = 'var(--bg-surface)';
+          btn.style.borderColor = 'var(--border-hairline)';
+          btn.style.color = 'var(--ink-secondary)';
+          btn.setAttribute('aria-label', 'Switch store region');
+          btn.innerHTML = '<span id="regionFlag" aria-hidden="true">🌍</span><span id="regionLabel" class="font-mono-meta text-[11px]">Global</span>';
+          themeBtn.parentNode.insertBefore(btn, themeBtn);
+        }
+      }
+      return btn;
+    }
+
+    function updateRegionUI() {
+      const isIN = state.geo.region === 'IN';
+      const flagEl = document.getElementById('regionFlag');
+      const labelEl = document.getElementById('regionLabel');
+      const store = getAmazonStore(state.geo.country, state.geo.region);
+      if (flagEl) flagEl.textContent = isIN ? '🇮🇳' : '🌍';
+      if (labelEl) labelEl.textContent = isIN ? 'India' : (state.geo.country && state.geo.country !== 'US' && AMAZON_DOMAINS[state.geo.country] ? state.geo.country : 'Global');
+      const btn = document.getElementById('regionToggleBtn');
+      if (btn) {
+        btn.title = isIN
+          ? 'Showing India Store (₹ · Amazon.in). Click to switch to Global.'
+          : `Showing Global Store ($ · ${store.label}). Click to switch to India.`;
+      }
+    }
+
+    function rebuildRegionalCatalog() {
+      const region = state.geo.region;
+      const matchesRegion = (item) => item.market === 'BOTH' || item.market === region;
+
+      const allBooks = (state.rawData.books || []).map((b, i) => normalizeItem(b, 'books', i, rootPrefix, state.geo));
+      const allProducts = (state.rawData.products || []).map((p, i) => normalizeItem(p, 'products', i, rootPrefix, state.geo));
+      const allTools = (state.rawData.tools || []).map((t, i) => normalizeItem(t, 'tools', i, rootPrefix, state.geo));
+
+      state.books = allBooks.filter(matchesRegion);
+      state.products = allProducts.filter(matchesRegion);
+      state.tools = allTools.filter(matchesRegion);
+      state.allItems = [...state.books, ...state.products, ...state.tools];
+
+      const countMap = {
+        all: state.allItems.length,
+        books: state.books.length,
+        products: state.products.length,
+        tools: state.tools.length,
+        free: state.allItems.filter(i => i.isFree).length
+      };
+      document.querySelectorAll('[data-pill-count]').forEach(el => {
+        const k = el.dataset.pillCount;
+        if (countMap[k] !== undefined) el.textContent = String(countMap[k]);
+      });
+
+      if (state.heroBookIndex >= state.books.length) state.heroBookIndex = 0;
+      updateRegionUI();
+      renderHeroBook();
+      renderCatalog();
+    }
+
+    function toggleRegion() {
+      const nextRegion = state.geo.region === 'IN' ? 'GLOBAL' : 'IN';
+      const cachedCC = getCachedCountry();
+      const nextCountry = nextRegion === 'IN' ? 'IN' : (cachedCC && cachedCC !== 'IN' ? cachedCC : 'US');
+      state.geo = { region: nextRegion, country: nextCountry, source: 'manual' };
+      try { localStorage.setItem(REGION_OVERRIDE_KEY, nextRegion); } catch (e) {}
+      rebuildRegionalCatalog();
+      const store = getAmazonStore(nextCountry, nextRegion);
+      showToast(nextRegion === 'IN'
+        ? '🇮🇳 Switched to India Store (₹ · Amazon.in)'
+        : `🌍 Switched to Global Store ($ · ${store.label})`);
+    }
+
     applyTheme(loadTheme());
+    const regionBtn = ensureRegionButton();
+    if (regionBtn) regionBtn.addEventListener('click', toggleRegion);
 
     // Load live data/catalog.json with fallback
-    let rawData = FALLBACK_CATALOG;
     try {
       const res = await fetch(rootPrefix + 'data/catalog.json?v=' + Date.now(), { cache: 'no-store' });
       if (res.ok) {
         const parsed = await res.json();
         if (parsed && (Array.isArray(parsed.books) || Array.isArray(parsed.products) || Array.isArray(parsed.tools))) {
-          rawData = parsed;
+          state.rawData = parsed;
         }
       }
     } catch (e) {}
-
-    state.books = (rawData.books || []).map((b, i) => normalizeItem(b, 'books', i, rootPrefix));
-    state.products = (rawData.products || []).map((p, i) => normalizeItem(p, 'products', i, rootPrefix));
-    state.tools = (rawData.tools || []).map((t, i) => normalizeItem(t, 'tools', i, rootPrefix));
-    state.allItems = [...state.books, ...state.products, ...state.tools];
-
-    // Update filter pill counts if present
-    const countMap = {
-      all: state.allItems.length,
-      books: state.books.length,
-      products: state.products.length,
-      tools: state.tools.length,
-      free: state.allItems.filter(i => i.isFree).length
-    };
-    document.querySelectorAll('[data-pill-count]').forEach(el => {
-      const k = el.dataset.pillCount;
-      if (countMap[k] !== undefined) el.textContent = String(countMap[k]);
-    });
 
     // Detail Modal
     function openDetailModal(itemId) {
@@ -417,8 +697,10 @@
       if (!target || state.books.length === 0) return;
       const book = state.books[state.heroBookIndex % state.books.length];
       target.innerHTML = renderBookJacketHTML(book, false);
-      document.getElementById('heroBookTitle').textContent = book.title;
-      document.getElementById('heroBookMeta').textContent = `${book.badge} · ${book.price}`;
+      const titleEl = document.getElementById('heroBookTitle');
+      const metaEl = document.getElementById('heroBookMeta');
+      if (titleEl) titleEl.textContent = book.title;
+      if (metaEl) metaEl.textContent = `${book.badge} · ${book.price}`;
       const dots = document.getElementById('heroBookDots');
       if (dots) {
         dots.innerHTML = state.books.map((b, idx) => `
@@ -450,8 +732,14 @@
         return [item.title, item.subtitle, item.tag, item.badge, item.description, ...item.highlights].join(' ').toLowerCase().includes(q);
       });
 
+      const store = getAmazonStore(state.geo.country, state.geo.region);
+      const regionTag = state.geo.region === 'IN' ? '🇮🇳 India Store' : `🌍 Global Store (${store.label})`;
       const countLabel = document.getElementById('catalogCountLabel');
-      if (countLabel) countLabel.textContent = `Showing ${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+      if (countLabel) {
+        countLabel.innerHTML = `${regionTag} · Showing ${items.length} ${items.length === 1 ? 'item' : 'items'} · <button type="button" id="inlineRegionSwitch" class="underline hover:opacity-80" style="color: var(--accent-primary);">Switch to ${state.geo.region === 'IN' ? 'Global' : 'India'}</button>`;
+        const inlineBtn = document.getElementById('inlineRegionSwitch');
+        if (inlineBtn) inlineBtn.addEventListener('click', toggleRegion);
+      }
 
       document.querySelectorAll('#filterPills [data-filter]').forEach(pill => {
         pill.classList.toggle('active', pill.dataset.filter === state.activeFilter);
@@ -460,9 +748,12 @@
       if (items.length === 0) {
         container.innerHTML = `
           <div class="editorial-card rounded-2xl p-10 text-center space-y-3">
-            <div class="font-serif-editorial text-2xl">No matching items found</div>
-            <p class="text-sm" style="color: var(--ink-muted);">Try clearing your search term or switching filters.</p>
-            <button type="button" id="resetFilterBtn" class="btn-outline px-4 py-2 rounded-xl text-xs font-semibold">Reset</button>
+            <div class="font-serif-editorial text-2xl">No matching items in ${state.geo.region === 'IN' ? 'India' : 'Global'} view</div>
+            <p class="text-sm" style="color: var(--ink-muted);">Try clearing your search, resetting filters, or switching store regions.</p>
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" id="resetFilterBtn" class="btn-outline px-4 py-2 rounded-xl text-xs font-semibold">Reset Filter</button>
+              <button type="button" id="emptySwitchRegionBtn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Switch to ${state.geo.region === 'IN' ? 'Global' : 'India'}</button>
+            </div>
           </div>
         `;
         const resetBtn = document.getElementById('resetFilterBtn');
@@ -475,6 +766,8 @@
             renderCatalog();
           });
         }
+        const swBtn = document.getElementById('emptySwitchRegionBtn');
+        if (swBtn) swBtn.addEventListener('click', toggleRegion);
         return;
       }
 
@@ -661,9 +954,18 @@
       });
     }
 
-    renderHeroBook();
-    renderCatalog();
+    // Initial instant render (0ms timezone/cache/url)
+    rebuildRegionalCatalog();
     renderFaqs();
+
+    // Non-blocking background Geo-IP refinement (for exact UK/CA/AU/EU Amazon routing or VPN accuracy)
+    fetchGeoCountryIfNeeded(state.geo).then(detected => {
+      if (!detected) return;
+      if (detected.region !== state.geo.region || detected.country !== state.geo.country) {
+        state.geo = detected;
+        rebuildRegionalCatalog();
+      }
+    });
 
     // Wire events
     const themeBtn = document.getElementById('themeToggleBtn');
@@ -688,8 +990,8 @@
     const nextBook = document.getElementById('heroNextBook');
     const inspectBook = document.getElementById('heroInspectBook');
     const heroBookRender = document.getElementById('heroBookRender');
-    if (prevBook) prevBook.addEventListener('click', () => { state.heroBookIndex = (state.heroBookIndex - 1 + state.books.length) % state.books.length; renderHeroBook(); });
-    if (nextBook) nextBook.addEventListener('click', () => { state.heroBookIndex = (state.heroBookIndex + 1) % state.books.length; renderHeroBook(); });
+    if (prevBook) prevBook.addEventListener('click', () => { if (!state.books.length) return; state.heroBookIndex = (state.heroBookIndex - 1 + state.books.length) % state.books.length; renderHeroBook(); });
+    if (nextBook) nextBook.addEventListener('click', () => { if (!state.books.length) return; state.heroBookIndex = (state.heroBookIndex + 1) % state.books.length; renderHeroBook(); });
     if (inspectBook) inspectBook.addEventListener('click', () => state.books[state.heroBookIndex] && openDetailModal(state.books[state.heroBookIndex].id));
     if (heroBookRender) heroBookRender.addEventListener('click', () => state.books[state.heroBookIndex] && openDetailModal(state.books[state.heroBookIndex].id));
 
