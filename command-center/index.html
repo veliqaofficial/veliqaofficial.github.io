@@ -27,35 +27,104 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
     }
-    .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(11,13,18,0.9); backdrop-filter: blur(12px);
+      background: rgba(11,13,18,0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 0;
+      padding: 12px 0;
     }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #ff7b54); }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.02rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #ff7b54); flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
     .pill {
       font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
       background: rgba(52,211,153,0.12); color: var(--success); border: 1px solid rgba(52,211,153,0.3);
+      white-space: nowrap;
     }
-    .hero { padding: 20px 0 14px; }
-    .hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
-    .hero p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .pill.gh {
+      background: rgba(56,189,248,0.14); color: var(--accent-2); border-color: rgba(56,189,248,0.35);
+    }
+    .btn-settings {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+
+    .hero { padding: 16px 0 12px; }
+    .hero h1 { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 6px; margin-bottom: 14px;
+    }
+    .mode-btn {
+      appearance: none; border: none; background: transparent; color: var(--muted);
+      border-radius: 10px; padding: 11px 10px; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: rgba(245,185,66,0.16); color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(245,185,66,0.45);
+    }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
     }
+
+    /* Settings Drawer */
+    .settings-panel {
+      display: none; border-color: rgba(56,189,248,0.35);
+      background: linear-gradient(180deg, rgba(56,189,248,0.06), var(--surface));
+    }
+    .settings-panel.open { display: block; }
+    .settings-title { font-size: 0.94rem; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+    .settings-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+    .conn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .conn-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--muted); border-radius: 10px; padding: 10px 8px; font-size: 0.8rem;
+      font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .conn-btn.active { border-color: var(--accent-2); color: var(--accent-2); background: rgba(56,189,248,0.12); }
+    .token-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .btn-accent-2 {
+      background: rgba(56,189,248,0.16); color: var(--accent-2);
+      border: 1px solid rgba(56,189,248,0.4); border-radius: 10px;
+      padding: 9px 13px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-deploy-self {
+      width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 11px;
+      background: rgba(52,211,153,0.14); color: var(--success);
+      border: 1px solid rgba(52,211,153,0.4); font-size: 0.83rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* Edit Banner */
+    .edit-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(245,185,66,0.12); border: 1px solid rgba(245,185,66,0.4);
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 16px;
+    }
+    .edit-banner.show { display: flex; }
+    .edit-banner-text { font-size: 0.84rem; color: var(--accent); font-weight: 700; min-width: 0; }
+    .edit-banner-text span { display: block; font-size: 0.76rem; font-weight: 500; color: var(--text); opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-cancel-edit {
+      flex-shrink: 0; background: rgba(255,255,255,0.08); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+
     .seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .seg-btn {
       appearance: none; border: 1px solid var(--border); background: var(--surface-2);
       color: var(--muted); border-radius: 12px; padding: 12px 8px;
-      font-size: 0.85rem; font-weight: 700; cursor: pointer; text-align: center;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: center;
       transition: all 0.15s ease;
     }
     .seg-btn small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.75; margin-top: 2px; }
@@ -66,14 +135,14 @@
     .field { margin-bottom: 14px; }
     label { display: block; font-size: 0.82rem; font-weight: 700; color: #dbe2f0; margin-bottom: 6px; }
     label span.opt { font-weight: 500; color: var(--muted); font-size: 0.76rem; }
-    input[type="text"], input[type="url"], textarea, select {
+    input[type="text"], input[type="url"], input[type="password"], input[type="search"], textarea, select {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 14px; color: var(--text);
-      font-size: 0.95rem; font-family: inherit; outline: none;
+      font-size: 0.94rem; font-family: inherit; outline: none;
       transition: border-color 0.15s ease;
     }
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { min-height: 86px; resize: vertical; }
+    textarea { min-height: 82px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .row-2 { grid-template-columns: 1fr; } }
 
@@ -90,16 +159,18 @@
     .preview-wrap {
       margin-top: 12px; display: none; align-items: center; gap: 12px;
       background: var(--surface-2); padding: 10px; border-radius: 12px; text-align: left;
+      border: 1px solid var(--border);
     }
     .preview-wrap img {
       width: 64px; height: 84px; object-fit: cover; border-radius: 8px;
-      border: 1px solid var(--border); background: #0b0d12;
+      border: 1px solid var(--border); background: #0b0d12; flex-shrink: 0;
     }
-    .preview-meta { flex: 1; font-size: 0.8rem; color: var(--muted); }
-    .preview-meta strong { color: var(--success); display: block; font-size: 0.85rem; }
+    .preview-meta { flex: 1; font-size: 0.79rem; color: var(--muted); min-width: 0; }
+    .preview-meta strong { color: var(--success); display: block; font-size: 0.84rem; }
+    .preview-meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn-clear-img {
       background: rgba(248,113,113,0.15); color: var(--danger); border: 1px solid rgba(248,113,113,0.3);
-      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
 
     .btn-publish {
@@ -112,7 +183,7 @@
     .btn-publish:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .status-box {
-      display: none; margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 0.88rem;
+      display: none; margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 0.86rem;
     }
     .status-box.loading { display: block; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: var(--accent-2); }
     .status-box.ok { display: block; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.35); color: var(--success); }
@@ -123,54 +194,183 @@
       text-decoration: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
     }
 
+    /* Live Catalog Manager */
     .sec-title {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; font-size: 0.95rem; font-weight: 800;
+      margin-bottom: 12px; font-size: 0.98rem; font-weight: 800;
     }
+    .filter-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0; appearance: none; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); border-radius: 999px;
+      padding: 7px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-chip.active {
+      background: rgba(245,185,66,0.16); border-color: var(--accent); color: var(--accent);
+    }
+    .search-wrap { margin-bottom: 12px; }
+    .search-wrap input { padding: 10px 14px; font-size: 0.88rem; }
+
     .btn-mini {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      border-radius: 8px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
+    .btn-edit {
+      background: rgba(245,185,66,0.14); color: var(--accent); border-color: rgba(245,185,66,0.38);
+    }
+    .btn-del { color: var(--danger); border-color: rgba(248,113,113,0.3); }
+
     .cat-list { display: flex; flex-direction: column; gap: 10px; }
     .cat-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
     }
+    .cat-thumb {
+      width: 52px; height: 64px; border-radius: 9px; overflow: hidden; flex-shrink: 0;
+      background: #0e121b; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+    }
+    .cat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cat-info { min-width: 0; flex: 1; }
-    .cat-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cat-info small { color: var(--muted); font-size: 0.76rem; }
-    .cat-btns { display: flex; gap: 6px; flex-shrink: 0; }
-    .btn-del { color: var(--danger); border-color: rgba(248,113,113,0.3); }
+    .cat-badge-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+    .type-pill {
+      font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .type-books { background: rgba(245,185,66,0.14); color: var(--accent); }
+    .type-products { background: rgba(56,189,248,0.14); color: var(--accent-2); }
+    .type-tools { background: rgba(52,211,153,0.14); color: var(--success); }
+    .market-pill { font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); }
+    .market-IN { border-color: rgba(251,146,60,0.45); color: #fdba74; background: rgba(251,146,60,0.12); }
+    .market-GLOBAL { border-color: rgba(56,189,248,0.45); color: #7dd3fc; background: rgba(56,189,248,0.12); }
+    .market-BOTH { border-color: rgba(52,211,153,0.45); color: #6ee7b7; background: rgba(52,211,153,0.12); }
+    .asin-hint { margin-top: 6px; font-size: 0.76rem; padding: 7px 10px; border-radius: 9px; display: none; }
+    .asin-hint.ok { display: block; background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: var(--success); }
+    .asin-hint.info { display: block; background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.3); color: var(--accent-2); }
+    .cat-info strong {
+      display: block; font-size: 0.9rem; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .cat-info small {
+      display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cat-btns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    @media (min-width: 520px) { .cat-btns { flex-direction: row; } }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap top-bar">
       <div class="brand"><span class="dot"></span>Veliqa Command Center</div>
-      <span class="pill">● Live Connected</span>
+      <div class="top-actions">
+        <span class="pill" id="conn-pill">● Webhook</span>
+        <button type="button" class="btn-settings" id="btn-toggle-settings">⚙️ GitHub Token</button>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero">
-      <h1>1-Click Publish to veliqa.in</h1>
-      <p>Android-friendly publisher for Books, Digital Products &amp; Free Tools. Auto-optimizes cover images and commits directly to GitHub.</p>
+    <!-- SETTINGS / GITHUB TOKEN PANEL -->
+    <section class="card settings-panel" id="settings-panel">
+      <div class="settings-title">
+        <span>🔑 Connection &amp; GitHub Token</span>
+        <button type="button" class="btn-mini" id="btn-close-settings">Close</button>
+      </div>
+      <p class="settings-sub">
+        Paste your GitHub Personal Access Token (<code>repo</code> scope) to edit directly via GitHub API, unlock advanced fields (Badge, Status, Gumroad/Free links, Highlights), and 1-click self-deploy this updated Command Center to <code>veliqa.in/command-center/</code>. Token stays only on your device.
+      </p>
+
+      <div class="conn-row">
+        <button type="button" class="conn-btn active" id="mode-webhook">⚡ Activepieces Webhook</button>
+        <button type="button" class="conn-btn" id="mode-github">🐙 Direct GitHub Token</button>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <label for="gh-token">GitHub Personal Access Token <span class="opt">(Saved locally in this browser)</span></label>
+        <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_..." autocomplete="off" />
+      </div>
+
+      <div class="token-actions">
+        <button type="button" class="btn-accent-2" id="btn-save-token">💾 Save Token &amp; Connect</button>
+        <button type="button" class="btn-mini btn-del" id="btn-clear-token">Clear Token</button>
+      </div>
+
+      <button type="button" class="btn-deploy-self hidden" id="btn-deploy-self">
+        🚀 1-Click Update Live veliqa.in/command-center/ with This New Version
+      </button>
+      <div class="status-box" id="settings-status"></div>
     </section>
 
-    <form id="publish-form" class="card">
-      <label>1. Select Target Page</label>
+    <section class="hero">
+      <h1>1-Click Publish &amp; Edit — veliqa.in</h1>
+      <p>View every live Book, Product &amp; Tool on veliqa.in. Tap <b>Edit</b> on any item to update its cover image, links, price, or details.</p>
+    </section>
+
+    <div class="mode-bar">
+      <button type="button" class="mode-btn active" id="tab-manage">📦 All Live Items (<span id="total-count">…</span>)</button>
+      <button type="button" class="mode-btn" id="tab-editor">➕ Add / Edit Item</button>
+    </div>
+
+    <!-- ALL LIVE CATALOG MANAGER -->
+    <section class="card" id="catalog-section">
+      <div class="sec-title">
+        <span>All Live Items on veliqa.in</span>
+        <button type="button" class="btn-mini" id="btn-refresh">↻ Refresh</button>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="filter-chip active" data-filter="all">All (<span id="cnt-all">0</span>)</button>
+        <button type="button" class="filter-chip" data-filter="books">📚 Books (<span id="cnt-books">0</span>)</button>
+        <button type="button" class="filter-chip" data-filter="products">⚡ Products (<span id="cnt-products">0</span>)</button>
+        <button type="button" class="filter-chip" data-filter="tools">🛠️ Tools (<span id="cnt-tools">0</span>)</button>
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="cat-search" placeholder="Search any live book, product, or tool..." />
+      </div>
+
+      <div class="cat-list" id="cat-list">
+        <div style="color:var(--muted);font-size:0.85rem;">Loading all live listings from veliqa.in...</div>
+      </div>
+    </section>
+
+    <!-- ADD / EDIT FORM -->
+    <form id="publish-form" class="card hidden">
+      <div class="edit-banner" id="edit-banner">
+        <div class="edit-banner-text">
+          ✏️ Editing Live Item
+          <span id="edit-banner-title"></span>
+        </div>
+        <button type="button" class="btn-cancel-edit" id="btn-cancel-edit">✖ Cancel</button>
+      </div>
+
+      <label>1. Target Page</label>
       <div class="seg-grid" id="target-tabs">
         <button type="button" class="seg-btn active" data-target="books">📚 Book<small>/books/</small></button>
         <button type="button" class="seg-btn" data-target="products">⚡ Product<small>/products/</small></button>
         <button type="button" class="seg-btn" data-target="tools">🛠️ Free Tool<small>/tools/</small></button>
       </div>
 
+      <label>2. Target Market <span class="opt">(Auto Geo-Routing on veliqa.in)</span></label>
+      <div class="seg-grid" id="market-tabs">
+        <button type="button" class="seg-btn active" data-market="BOTH">🌍 Both<small>India + Global</small></button>
+        <button type="button" class="seg-btn" data-market="IN">🇮🇳 India Only<small>₹ / UPI / .in</small></button>
+        <button type="button" class="seg-btn" data-market="GLOBAL">🌐 Global Only<small>$ / US / .com</small></button>
+      </div>
+      <input type="hidden" id="f-market" value="BOTH" />
+
       <div class="field">
-        <label>2. Cover / Banner Image <span class="opt">(Optional · Auto-optimized &lt;120 KB to assets/uploads/)</span></label>
-        <div class="upload-box" id="upload-box">
+        <label>3. Cover / Banner Image <span class="opt">(Auto-optimized &lt;120 KB to assets/uploads/)</span></label>
+        <div class="upload-box">
           <input type="file" id="cover-file" accept="image/*" />
-          <div class="upload-title">Tap to Pick Cover / Banner from Phone</div>
-          <div class="upload-sub">JPG, PNG, or WebP · Automatically resized &amp; compressed on your device</div>
+          <div class="upload-title" id="upload-title">Tap to Pick / Replace Cover Image</div>
+          <div class="upload-sub">JPG, PNG, or WebP · Automatically resized &amp; compressed on your phone</div>
         </div>
         <div class="preview-wrap" id="preview-wrap">
           <img id="preview-img" alt="Cover preview" />
@@ -192,9 +392,20 @@
         <input type="text" id="f-subtitle" placeholder="e.g. Stop Impulse Buying &amp; Build Real Savings" />
       </div>
 
+      <div class="row-2" id="price-wrap">
+        <div class="field">
+          <label for="f-price-inr">India Price (₹) <span class="opt">(Shown in India)</span></label>
+          <input type="text" id="f-price-inr" placeholder="e.g. ₹199 or ₹499" />
+        </div>
+        <div class="field">
+          <label for="f-price-usd">Global Price ($) <span class="opt">(Shown Outside India)</span></label>
+          <input type="text" id="f-price-usd" placeholder="e.g. $2.99 or $9" value="$2.99" />
+        </div>
+      </div>
+
       <div class="row-2">
-        <div class="field" id="price-wrap">
-          <label for="f-price">Price</label>
+        <div class="field" id="price-fallback-wrap">
+          <label for="f-price">Default Price Label <span class="opt">(Auto-filled if blank)</span></label>
           <input type="text" id="f-price" placeholder="e.g. $2.99 or ₹499" value="$2.99" />
         </div>
         <div class="field">
@@ -203,14 +414,45 @@
         </div>
       </div>
 
+      <div class="row-2" id="badge-status-row">
+        <div class="field">
+          <label for="f-badge">Badge <span class="opt">(e.g. Available Now, Flagship)</span></label>
+          <input type="text" id="f-badge" placeholder="Available Now" />
+        </div>
+        <div class="field" id="status-wrap">
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="live">Live (Available Now)</option>
+            <option value="coming_soon">Coming Soon</option>
+          </select>
+        </div>
+      </div>
+
       <div class="field">
-        <label for="f-buy-link" id="lbl-buy-link">Amazon KDP / Buy Link</label>
-        <input type="url" id="f-buy-link" placeholder="https://www.amazon.com/dp/..." />
+        <label for="f-buy-link" id="lbl-buy-link">Amazon KDP Link or ASIN <span class="opt">(Auto-routes .in / .com / .co.uk)</span></label>
+        <input type="text" id="f-buy-link" placeholder="Paste any Amazon link OR 10-char ASIN (e.g. B0XXXXXXXX)" />
+        <div class="asin-hint" id="asin-hint"></div>
+        <input type="hidden" id="f-asin" value="" />
+      </div>
+
+      <div class="field" id="secondary-link-wrap">
+        <label for="f-gumroad-link" id="lbl-secondary-link">Gumroad / Secondary Buy Link <span class="opt">(Optional)</span></label>
+        <input type="url" id="f-gumroad-link" placeholder="https://veliqaailab.gumroad.com/..." />
+      </div>
+
+      <div class="field" id="free-link-wrap">
+        <label for="f-free-link">Free Lite Version Link <span class="opt">(Optional, for Products)</span></label>
+        <input type="url" id="f-free-link" placeholder="https://veliqaailab.gumroad.com/l/free-..." />
       </div>
 
       <div class="field">
         <label for="f-desc">Short Description *</label>
         <textarea id="f-desc" required placeholder="1-2 crisp sentences explaining who this is for and the core result..."></textarea>
+      </div>
+
+      <div class="field" id="highlights-wrap">
+        <label for="f-highlights">Product Highlights <span class="opt">(Optional · 1 bullet per line)</span></label>
+        <textarea id="f-highlights" placeholder="7 Automated Tabs + Mobile Form Entry&#10;Instant Digital Delivery&#10;English + Hindi Guide"></textarea>
       </div>
 
       <div class="field">
@@ -224,44 +466,47 @@
       <button type="submit" class="btn-publish" id="btn-submit">🚀 1-Click Publish to veliqa.in</button>
       <div class="status-box" id="status-box"></div>
     </form>
-
-    <section class="card">
-      <div class="sec-title">
-        <span>Live Listings (<span id="list-label">/books/</span>)</span>
-        <button type="button" class="btn-mini" id="btn-refresh">↻ Refresh</button>
-      </div>
-      <div class="cat-list" id="cat-list">
-        <div style="color:var(--muted);font-size:0.85rem;">Loading live catalog from GitHub...</div>
-      </div>
-    </section>
   </main>
 
   <script>
     const WEBHOOK_URL = "https://cloud.activepieces.com/api/v1/webhooks/F9fHVTSYnlBnW2ED0OmNB/sync";
+    const GH_OWNER = "veliqaofficial";
+    const GH_REPO = "veliqaofficial.github.io";
+    const GH_BRANCH = "main";
+    const SITE_ORIGIN = "https://veliqa.in";
+
+    const LS_TOKEN_KEY = "veliqa_gh_pat_v1";
+    const LS_MODE_KEY = "veliqa_conn_mode_v1";
+
+    let ghToken = localStorage.getItem(LS_TOKEN_KEY) || "";
+    let connMode = localStorage.getItem(LS_MODE_KEY) || (ghToken ? "github" : "webhook");
     let activeTarget = "books";
+    let activeFilter = "all";
+    let searchQuery = "";
     let optimizedBase64 = "";
     let optimizedFilename = "";
     let liveCatalog = { books: [], products: [], tools: [] };
+    let liveCatalogSha = "";
 
     const targetMeta = {
       books: {
-        priceDefault: "$2.99",
+        label: "Book", icon: "📚", priceDefault: "$2.99",
         pricePlaceholder: "e.g. $2.99",
-        linkLabel: "Amazon KDP / Buy Link",
-        linkPlaceholder: "https://www.amazon.com/dp/...",
+        linkLabel: "Amazon KDP Link or ASIN (Auto-routes .in / .com)",
+        linkPlaceholder: "Paste Amazon link or 10-char ASIN (e.g. B0...)",
         tagPlaceholder: "e.g. Personal Finance · Amazon KDP",
         maxWidth: 800
       },
       products: {
-        priceDefault: "₹499",
+        label: "Product", icon: "⚡", priceDefault: "₹499",
         pricePlaceholder: "e.g. ₹499 (UPI / Card) or $9",
-        linkLabel: "Buy Link (Razorpay / Gumroad)",
-        linkPlaceholder: "https://rzp.io/... or https://veliqaaialab.gumroad.com/...",
+        linkLabel: "Razorpay Buy Link (India UPI / Card)",
+        linkPlaceholder: "https://rzp.io/...",
         tagPlaceholder: "e.g. Google Sheets · Digital OS",
         maxWidth: 1000
       },
       tools: {
-        priceDefault: "Free",
+        label: "Tool", icon: "🛠️", priceDefault: "Free",
         pricePlaceholder: "Free",
         linkLabel: "Tool Live URL *",
         linkPlaceholder: "https://veliqa.in/tools/...",
@@ -270,13 +515,218 @@
       }
     };
 
-    function setStatus(type, html) {
-      const box = document.getElementById("status-box");
-      box.className = "status-box " + type;
-      box.innerHTML = html;
+    function extractAsin(input) {
+      if (!input) return "";
+      const str = String(input).trim();
+      if (/^[A-Z0-9]{10}$/i.test(str) && /^B0|^\d{9}[0-9X]/i.test(str)) return str.toUpperCase();
+      const patterns = [
+        /\/dp\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+        /\/gp\/product\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+        /\/product\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+        /\/ASIN\/([A-Z0-9]{10})(?:[/?#]|$)/i,
+        /[?&]asin=([A-Z0-9]{10})(?:&|$)/i
+      ];
+      for (const rx of patterns) {
+        const m = str.match(rx);
+        if (m && m[1]) return m[1].toUpperCase();
+      }
+      return "";
     }
 
-    function switchTarget(target) {
+    function setMarket(m) {
+      const val = (m === "IN" || m === "GLOBAL" || m === "BOTH") ? m : "BOTH";
+      document.getElementById("f-market").value = val;
+      document.querySelectorAll("#market-tabs .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.market === val);
+      });
+    }
+
+    function updateAsinHint() {
+      const val = document.getElementById("f-buy-link").value.trim();
+      const hint = document.getElementById("asin-hint");
+      const asin = extractAsin(val);
+      document.getElementById("f-asin").value = asin;
+      if (activeTarget === "books" && asin) {
+        hint.className = "asin-hint ok";
+        hint.textContent = `✅ Universal ASIN ${asin} detected — India sees amazon.in/dp/${asin}, US sees amazon.com/dp/${asin}, UK/CA/AU auto-localized!`;
+      } else if (activeTarget === "books" && val) {
+        hint.className = "asin-hint info";
+        hint.textContent = "ℹ️ Direct link mode. Tip: Paste an Amazon /dp/B0... link or ASIN for automatic country routing.";
+      } else {
+        hint.className = "asin-hint";
+        hint.textContent = "";
+      }
+    }
+
+    document.querySelectorAll("#market-tabs .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => setMarket(btn.dataset.market));
+    });
+    document.getElementById("f-buy-link").addEventListener("input", updateAsinHint);
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function resolveImageUrl(path) {
+      if (!path) return "";
+      if (/^https?:\/\//i.test(path)) return path;
+      return SITE_ORIGIN + (path.startsWith("/") ? path : "/" + path);
+    }
+
+    function setBoxStatus(id, type, html) {
+      const box = document.getElementById(id);
+      box.className = "status-box " + (type || "");
+      box.innerHTML = html || "";
+    }
+
+    function updateConnectionUI() {
+      const usingGH = connMode === "github" && Boolean(ghToken);
+      const pill = document.getElementById("conn-pill");
+      pill.textContent = usingGH ? "● GitHub Direct" : "● Webhook";
+      pill.classList.toggle("gh", usingGH);
+      document.getElementById("mode-webhook").classList.toggle("active", !usingGH);
+      document.getElementById("mode-github").classList.toggle("active", usingGH);
+      document.getElementById("gh-token").value = ghToken;
+      document.getElementById("btn-deploy-self").classList.toggle("hidden", !ghToken);
+    }
+
+    document.getElementById("btn-toggle-settings").addEventListener("click", () => {
+      document.getElementById("settings-panel").classList.toggle("open");
+    });
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      document.getElementById("settings-panel").classList.remove("open");
+    });
+    document.getElementById("mode-webhook").addEventListener("click", () => {
+      connMode = "webhook";
+      localStorage.setItem(LS_MODE_KEY, connMode);
+      updateConnectionUI();
+      loadCatalog();
+    });
+    document.getElementById("mode-github").addEventListener("click", () => {
+      if (!ghToken) {
+        setBoxStatus("settings-status", "err", "Paste your GitHub Token below and tap Save Token first.");
+        return;
+      }
+      connMode = "github";
+      localStorage.setItem(LS_MODE_KEY, connMode);
+      updateConnectionUI();
+      loadCatalog();
+    });
+
+    document.getElementById("btn-save-token").addEventListener("click", async () => {
+      const val = document.getElementById("gh-token").value.trim();
+      if (!val) {
+        setBoxStatus("settings-status", "err", "Please paste a valid GitHub Personal Access Token.");
+        return;
+      }
+      setBoxStatus("settings-status", "loading", "Verifying token access on veliqaofficial/veliqaofficial.github.io...");
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, {
+          headers: { Authorization: `Bearer ${val}`, Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) throw new Error(`GitHub returned ${res.status} — check token permissions (repo scope).`);
+        const repoData = await res.json();
+        if (repoData.permissions && repoData.permissions.push === false) {
+          throw new Error("Token does not have write (push) permission to this repository.");
+        }
+        ghToken = val;
+        connMode = "github";
+        localStorage.setItem(LS_TOKEN_KEY, ghToken);
+        localStorage.setItem(LS_MODE_KEY, connMode);
+        updateConnectionUI();
+        setBoxStatus("settings-status", "ok", "✅ GitHub Token verified & saved! You now have direct full edit access.");
+        await loadCatalog();
+      } catch (err) {
+        setBoxStatus("settings-status", "err", "❌ " + escapeHtml(err.message));
+      }
+    });
+
+    document.getElementById("btn-clear-token").addEventListener("click", () => {
+      ghToken = "";
+      connMode = "webhook";
+      localStorage.removeItem(LS_TOKEN_KEY);
+      localStorage.setItem(LS_MODE_KEY, "webhook");
+      updateConnectionUI();
+      setBoxStatus("settings-status", "ok", "Token cleared. Switched back to Activepieces Webhook mode.");
+      loadCatalog();
+    });
+
+    // Self-deploy this upgraded Command Center HTML directly to veliqa.in/command-center/
+    document.getElementById("btn-deploy-self").addEventListener("click", async () => {
+      if (!ghToken) return;
+      if (!confirm("Update live https://veliqa.in/command-center/ with this upgraded version?")) return;
+      setBoxStatus("settings-status", "loading", "⏳ Committing upgraded command-center/index.html to GitHub...");
+      try {
+        // Clone clean HTML without any token value inside DOM
+        const tokenInput = document.getElementById("gh-token");
+        const prevVal = tokenInput.value;
+        tokenInput.value = "";
+        tokenInput.removeAttribute("value");
+        const htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        tokenInput.value = prevVal;
+
+        const path = "command-center/index.html";
+        let sha;
+        const getRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${GH_BRANCH}`, {
+          headers: { Authorization: `Bearer ${ghToken}`, Accept: "application/vnd.github+json" }
+        });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+        const putRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Upgrade Command Center with All Live Items, full Edit Mode & GitHub Token support",
+            content: utf8ToBase64(htmlSource),
+            branch: GH_BRANCH,
+            ...(sha ? { sha } : {})
+          })
+        });
+        const putData = await putRes.json();
+        if (!putRes.ok) throw new Error(putData.message || "GitHub commit failed");
+        setBoxStatus("settings-status", "ok", `✅ Upgraded Command Center deployed! Live at <a href="https://veliqa.in/command-center/" target="_blank" style="color:inherit;text-decoration:underline;">veliqa.in/command-center/</a> in ~30–60s.`);
+      } catch (err) {
+        setBoxStatus("settings-status", "err", "❌ Self-deploy failed: " + escapeHtml(err.message));
+      }
+    });
+
+    function showMode(mode) {
+      const isCatalog = mode === "manage";
+      document.getElementById("catalog-section").classList.toggle("hidden", !isCatalog);
+      document.getElementById("publish-form").classList.toggle("hidden", isCatalog);
+      document.getElementById("tab-manage").classList.toggle("active", isCatalog);
+      document.getElementById("tab-editor").classList.toggle("active", !isCatalog);
+    }
+
+    document.getElementById("tab-manage").addEventListener("click", () => showMode("manage"));
+    document.getElementById("tab-editor").addEventListener("click", () => {
+      if (!document.getElementById("f-edit-id").value) resetFormToNew();
+      showMode("editor");
+    });
+
+    function switchTarget(target, preserveFields) {
       activeTarget = target;
       document.querySelectorAll(".seg-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.target === target);
@@ -286,19 +736,50 @@
       document.getElementById("f-buy-link").placeholder = m.linkPlaceholder;
       document.getElementById("f-price").placeholder = m.pricePlaceholder;
       document.getElementById("f-tag").placeholder = m.tagPlaceholder;
-      document.getElementById("price-wrap").style.display = target === "tools" ? "none" : "block";
-      if (!document.getElementById("f-edit-id").value) {
+      document.getElementById("price-wrap").style.display = target === "tools" ? "none" : "grid";
+      document.getElementById("price-fallback-wrap").style.display = target === "tools" ? "none" : "block";
+      updateAsinHint();
+      document.getElementById("badge-status-row").style.display = target === "tools" ? "none" : "grid";
+      document.getElementById("status-wrap").style.display = target === "books" ? "block" : "none";
+      document.getElementById("secondary-link-wrap").style.display = target === "tools" ? "none" : "block";
+      document.getElementById("free-link-wrap").style.display = target === "products" ? "block" : "none";
+      document.getElementById("highlights-wrap").style.display = target === "products" ? "block" : "none";
+      if (!preserveFields && !document.getElementById("f-edit-id").value) {
         document.getElementById("f-price").value = target === "tools" ? "" : m.priceDefault;
       }
-      document.getElementById("list-label").textContent = "/" + target + "/";
-      renderList();
     }
 
     document.querySelectorAll(".seg-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchTarget(btn.dataset.target));
+      btn.addEventListener("click", () => {
+        if (document.getElementById("f-edit-id").value) return;
+        switchTarget(btn.dataset.target, false);
+      });
     });
 
-    // Client-side image optimization for Android
+    function resetFormToNew() {
+      document.getElementById("publish-form").reset();
+      document.getElementById("f-edit-id").value = "";
+      document.getElementById("f-asin").value = "";
+      setMarket("BOTH");
+      updateAsinHint();
+      document.getElementById("f-existing-cover").value = "";
+      optimizedBase64 = "";
+      optimizedFilename = "";
+      document.getElementById("preview-wrap").style.display = "none";
+      document.getElementById("edit-banner").classList.remove("show");
+      document.getElementById("upload-title").textContent = "Tap to Pick Cover / Banner from Phone";
+      document.getElementById("btn-submit").textContent = "🚀 1-Click Publish to veliqa.in";
+      document.querySelectorAll(".seg-btn").forEach(b => { b.style.opacity = "1"; b.style.pointerEvents = "auto"; });
+      switchTarget(activeTarget, false);
+      setBoxStatus("status-box", "", "");
+    }
+
+    document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+      resetFormToNew();
+      showMode("manage");
+    });
+
+    // Client-side image optimization
     document.getElementById("cover-file").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -309,13 +790,9 @@
         img.onload = () => {
           const maxW = targetMeta[activeTarget].maxWidth || 900;
           let w = img.width, h = img.height;
-          if (w > maxW) {
-            h = Math.round((h * maxW) / w);
-            w = maxW;
-          }
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
           const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, w, h);
@@ -330,7 +807,7 @@
           optimizedBase64 = dataUrl.split(",")[1];
           optimizedFilename = file.name.replace(/\.[^.]+$/, "") + ".jpg";
           document.getElementById("preview-img").src = dataUrl;
-          document.getElementById("preview-stats").textContent = `Optimized: ${origKB} KB → ${optKB} KB (${w}×${h})`;
+          document.getElementById("preview-stats").textContent = `New Image Ready: ${origKB} KB → ${optKB} KB (${w}×${h})`;
           document.getElementById("preview-name").textContent = optimizedFilename;
           document.getElementById("preview-wrap").style.display = "flex";
         };
@@ -347,7 +824,8 @@
       document.getElementById("preview-wrap").style.display = "none";
     });
 
-    async function apiCall(payload) {
+    // Backend Abstraction (Direct GitHub API OR Activepieces Webhook)
+    async function webhookCall(payload) {
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -356,70 +834,225 @@
       const text = await res.text();
       let data;
       try { data = JSON.parse(text); } catch { throw new Error(text || "Invalid server response"); }
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || "Request failed (" + res.status + ")");
-      }
+      if (!res.ok || data.ok === false) throw new Error(data.error || "Request failed (" + res.status + ")");
       return data;
+    }
+
+    async function ghFetchCatalog() {
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data/catalog.json?ref=${GH_BRANCH}`, {
+        headers: { Authorization: `Bearer ${ghToken}`, Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Could not read catalog.json from GitHub");
+      liveCatalogSha = data.sha;
+      return JSON.parse(base64ToUtf8(data.content));
+    }
+
+    async function ghUploadImage(slug, base64) {
+      const ts = Date.now().toString(36);
+      const path = `assets/uploads/${slug}-${ts}.jpg`;
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${ghToken}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Upload cover image ${path}`,
+          content: base64,
+          branch: GH_BRANCH
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Image upload to GitHub failed");
+      return { public_path: "/" + path, commit_url: data.commit && data.commit.html_url };
+    }
+
+    async function ghSaveCatalog(updatedCatalog, commitMessage) {
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/data/catalog.json`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${ghToken}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: commitMessage,
+          content: utf8ToBase64(JSON.stringify(updatedCatalog, null, 2) + "\n"),
+          sha: liveCatalogSha,
+          branch: GH_BRANCH
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "GitHub commit failed");
+      liveCatalogSha = data.content && data.content.sha ? data.content.sha : liveCatalogSha;
+      return { commit_url: data.commit && data.commit.html_url };
     }
 
     async function loadCatalog() {
       const list = document.getElementById("cat-list");
       list.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">Syncing live catalog...</div>';
       try {
-        const data = await apiCall({ action: "get_catalog" });
-        liveCatalog = data.catalog || { books: [], products: [], tools: [] };
+        if (connMode === "github" && ghToken) {
+          liveCatalog = await ghFetchCatalog();
+        } else {
+          const data = await webhookCall({ action: "get_catalog" });
+          liveCatalog = data.catalog || { books: [], products: [], tools: [] };
+        }
+        updateCounts();
         renderList();
       } catch (err) {
-        list.innerHTML = `<div style="color:var(--danger);font-size:0.85rem;">Could not load catalog: ${err.message}</div>`;
+        list.innerHTML = `<div style="color:var(--danger);font-size:0.85rem;">Could not load catalog: ${escapeHtml(err.message)}</div>`;
       }
+    }
+
+    function updateCounts() {
+      const b = (liveCatalog.books || []).length;
+      const p = (liveCatalog.products || []).length;
+      const t = (liveCatalog.tools || []).length;
+      const total = b + p + t;
+      document.getElementById("cnt-all").textContent = total;
+      document.getElementById("cnt-books").textContent = b;
+      document.getElementById("cnt-products").textContent = p;
+      document.getElementById("cnt-tools").textContent = t;
+      document.getElementById("total-count").textContent = total;
     }
 
     function renderList() {
       const list = document.getElementById("cat-list");
-      const items = liveCatalog[activeTarget] || [];
+      let items = [];
+      ["books", "products", "tools"].forEach(sec => {
+        (liveCatalog[sec] || []).forEach(it => items.push({ ...it, _target: sec }));
+      });
+      if (activeFilter !== "all") items = items.filter(it => it._target === activeFilter);
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        items = items.filter(it =>
+          (it.title || "").toLowerCase().includes(q) ||
+          (it.subtitle || "").toLowerCase().includes(q) ||
+          (it.tag || "").toLowerCase().includes(q) ||
+          (it.description || "").toLowerCase().includes(q)
+        );
+      }
       if (!items.length) {
-        list.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">No items in this section yet.</div>';
+        list.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;padding:8px 0;">No matching live items found.</div>';
         return;
       }
-      list.innerHTML = items.map(it => `
-        <div class="cat-item">
-          <div class="cat-info">
-            <strong>${it.title}</strong>
-            <small>${it.price_display || it.tag || it.id}${it.cover_image ? ' · 🖼️ Cover' : ''}</small>
+      list.innerHTML = items.map(it => {
+        const meta = targetMeta[it._target];
+        const thumbHtml = it.cover_image
+          ? `<img src="${escapeHtml(resolveImageUrl(it.cover_image))}" alt="${escapeHtml(it.title)}" loading="lazy" />`
+          : `<span>${meta.icon}</span>`;
+        const subInfo = [it.price_display, it.badge, it.cover_image ? "🖼️ Cover" : "No Cover"]
+          .filter(Boolean).join(" · ");
+        return `
+          <div class="cat-item">
+            <div class="cat-thumb">${thumbHtml}</div>
+            <div class="cat-info">
+              <div class="cat-badge-row">
+                <span class="type-pill type-${it._target}">${meta.icon} ${meta.label}</span>
+                <span class="market-pill market-${escapeHtml(it.market || 'BOTH')}">${it.market === 'IN' ? '🇮🇳 India' : it.market === 'GLOBAL' ? '🌐 Global' : '🌍 Both'}</span>
+                ${(it.amazon_asin || extractAsin(it.amazon_url)) ? `<span class="market-pill">ASIN: ${escapeHtml(it.amazon_asin || extractAsin(it.amazon_url))}</span>` : ''}
+              </div>
+              <strong>${escapeHtml(it.title)}</strong>
+              <small>${escapeHtml(subInfo || it.id)}</small>
+            </div>
+            <div class="cat-btns">
+              <button type="button" class="btn-mini btn-edit" onclick="editItem('${it._target}', '${escapeHtml(it.id)}')">✏️ Edit</button>
+              <button type="button" class="btn-mini btn-del" onclick="deleteItem('${it._target}', '${escapeHtml(it.id)}', '${escapeHtml((it.title || '').replace(/'/g, ''))}')">Del</button>
+            </div>
           </div>
-          <div class="cat-btns">
-            <button type="button" class="btn-mini" onclick="editItem('${it.id}')">Edit</button>
-            <button type="button" class="btn-mini btn-del" onclick="deleteItem('${it.id}', '${(it.title || '').replace(/'/g, '')}')">Del</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    window.editItem = (id) => {
-      const it = (liveCatalog[activeTarget] || []).find(x => x.id === id);
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        activeFilter = chip.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.toggle("active", c.dataset.filter === activeFilter));
+        renderList();
+      });
+    });
+
+    document.getElementById("cat-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderList();
+    });
+
+    window.editItem = (target, id) => {
+      const it = (liveCatalog[target] || []).find(x => x.id === id);
       if (!it) return;
+
+      switchTarget(target, true);
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        const isThis = b.dataset.target === target;
+        b.style.opacity = isThis ? "1" : "0.4";
+        b.style.pointerEvents = "none";
+      });
+
+      optimizedBase64 = "";
+      optimizedFilename = "";
+      document.getElementById("cover-file").value = "";
+
       document.getElementById("f-edit-id").value = it.id;
       document.getElementById("f-title").value = it.title || "";
       document.getElementById("f-subtitle").value = it.subtitle || "";
-      document.getElementById("f-price").value = it.price_display || "";
+      setMarket(it.market || "BOTH");
+      document.getElementById("f-price-inr").value = it.price_inr || "";
+      document.getElementById("f-price-usd").value = it.price_usd || "";
+      document.getElementById("f-price").value = it.price_display || it.price || "";
       document.getElementById("f-tag").value = it.tag || "";
-      document.getElementById("f-buy-link").value = it.amazon_url || it.razorpay_url || it.gumroad_url || it.url || "";
+      document.getElementById("f-badge").value = it.badge || "";
+      document.getElementById("f-status").value = it.status || "live";
+      document.getElementById("f-buy-link").value = target === "books"
+        ? (it.amazon_asin || it.amazon_url || "")
+        : target === "products"
+          ? (it.razorpay_url || "")
+          : (it.url || "");
+      document.getElementById("f-gumroad-link").value = it.gumroad_url || "";
+      document.getElementById("f-free-link").value = it.free_url || "";
       document.getElementById("f-desc").value = it.description || "";
+      document.getElementById("f-highlights").value = Array.isArray(it.highlights) ? it.highlights.join("\n") : "";
       document.getElementById("f-bonus").value = it.bonus_pdf_url || "";
       document.getElementById("f-existing-cover").value = it.cover_image || "";
+      updateAsinHint();
+
+      if (it.cover_image) {
+        document.getElementById("preview-img").src = resolveImageUrl(it.cover_image);
+        document.getElementById("preview-stats").textContent = "Current Live Cover Image";
+        document.getElementById("preview-name").textContent = it.cover_image;
+        document.getElementById("preview-wrap").style.display = "flex";
+        document.getElementById("upload-title").textContent = "Tap to Replace Cover Image";
+      } else {
+        document.getElementById("preview-wrap").style.display = "none";
+        document.getElementById("upload-title").textContent = "Tap to Add Cover / Banner Image";
+      }
+
+      document.getElementById("edit-banner-title").textContent = `${targetMeta[target].icon} ${it.title}`;
+      document.getElementById("edit-banner").classList.add("show");
+      document.getElementById("btn-submit").textContent = "💾 Save Changes to veliqa.in";
+      setBoxStatus("status-box", "", "");
+
+      showMode("editor");
       window.scrollTo({ top: 0, behavior: "smooth" });
-      setStatus("loading", `Editing <b>${it.title}</b> — update any field and tap Publish to save.`);
     };
 
-    window.deleteItem = async (id, title) => {
-      if (!confirm(`Remove "${title}" from veliqa.in/${activeTarget}/?`)) return;
-      setStatus("loading", `Removing "${title}" from catalog.json...`);
+    window.deleteItem = async (target, id, title) => {
+      if (!confirm(`Remove "${title}" from veliqa.in/${target}/?`)) return;
       try {
-        await apiCall({ action: "delete_item", target: activeTarget, id });
-        setStatus("ok", `Removed "${title}". GitHub Pages will update in ~30–60 seconds.`);
+        if (connMode === "github" && ghToken) {
+          const fresh = await ghFetchCatalog();
+          fresh[target] = (fresh[target] || []).filter(x => x.id !== id);
+          await ghSaveCatalog(fresh, `Remove ${title} from ${target}`);
+        } else {
+          await webhookCall({ action: "delete_item", target, id });
+        }
         await loadCatalog();
+        alert(`Removed "${title}". GitHub Pages will update in ~30–60 seconds.`);
       } catch (err) {
-        setStatus("err", "Delete failed: " + err.message);
+        alert("Delete failed: " + err.message);
       }
     };
 
@@ -429,63 +1062,173 @@
       const title = document.getElementById("f-title").value.trim();
       if (!title) return;
 
+      const editId = document.getElementById("f-edit-id").value.trim();
+      const isEditing = Boolean(editId);
+      const usingGH = connMode === "github" && Boolean(ghToken);
+
       btn.disabled = true;
       try {
         let coverPath = document.getElementById("f-existing-cover").value.trim();
         if (optimizedBase64) {
-          setStatus("loading", "⏳ Step 1/2: Uploading optimized cover image to GitHub assets/uploads/...");
+          setBoxStatus("status-box", "loading", "⏳ Step 1/2: Uploading optimized cover image to GitHub assets/uploads/...");
           const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "cover";
-          const imgRes = await apiCall({
-            action: "upload_image",
-            slug,
-            ext: "jpg",
-            base64: optimizedBase64
-          });
-          coverPath = imgRes.public_path;
+          if (usingGH) {
+            const imgRes = await ghUploadImage(slug, optimizedBase64);
+            coverPath = imgRes.public_path;
+          } else {
+            const imgRes = await webhookCall({ action: "upload_image", slug, ext: "jpg", base64: optimizedBase64 });
+            coverPath = imgRes.public_path;
+          }
         }
 
-        setStatus("loading", "⏳ Updating data/catalog.json and committing to veliqa.in...");
-        const pubRes = await apiCall({
-          action: "publish_item",
-          target: activeTarget,
-          id: document.getElementById("f-edit-id").value.trim() || undefined,
-          title,
-          subtitle: document.getElementById("f-subtitle").value.trim(),
-          price: document.getElementById("f-price").value.trim(),
-          tag: document.getElementById("f-tag").value.trim(),
-          buy_link: document.getElementById("f-buy-link").value.trim(),
-          description: document.getElementById("f-desc").value.trim(),
-          bonus_pdf_url: document.getElementById("f-bonus").value.trim(),
-          cover_image: coverPath
-        });
+        setBoxStatus("status-box", "loading", isEditing
+          ? "⏳ Saving updated details to data/catalog.json on GitHub..."
+          : "⏳ Publishing to data/catalog.json on veliqa.in...");
 
-        setStatus("ok", `
-          <strong>✅ Published to veliqa.in!</strong><br/>
+        const market = document.getElementById("f-market").value || "BOTH";
+        const subtitle = document.getElementById("f-subtitle").value.trim();
+        const priceInr = document.getElementById("f-price-inr").value.trim();
+        const priceUsd = document.getElementById("f-price-usd").value.trim();
+        const priceRaw = document.getElementById("f-price").value.trim();
+        const price = priceRaw || (market === "IN" ? (priceInr || priceUsd) : (priceUsd || priceInr));
+        const tag = document.getElementById("f-tag").value.trim();
+        const badge = document.getElementById("f-badge").value.trim();
+        const status = document.getElementById("f-status").value;
+        const primaryLink = document.getElementById("f-buy-link").value.trim();
+        const gumroadLink = document.getElementById("f-gumroad-link").value.trim();
+        const freeLink = document.getElementById("f-free-link").value.trim();
+        const description = document.getElementById("f-desc").value.trim();
+        const highlights = document.getElementById("f-highlights").value
+          .split("\n").map(s => s.trim()).filter(Boolean);
+        const bonusPdf = document.getElementById("f-bonus").value.trim();
+
+        let commitUrl = "";
+        const livePageUrl = `${SITE_ORIGIN}/${activeTarget}/`;
+
+        if (usingGH) {
+          const fresh = await ghFetchCatalog();
+          const arr = Array.isArray(fresh[activeTarget]) ? fresh[activeTarget] : [];
+          const slugId = editId || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || ("item-" + Date.now()));
+          const idx = arr.findIndex(x => x.id === slugId);
+          const prev = idx >= 0 ? arr[idx] : {};
+
+          let updatedItem;
+          if (activeTarget === "books") {
+            updatedItem = {
+              ...prev,
+              id: slugId,
+              title,
+              subtitle,
+              author: prev.author || "Tarun Sharma",
+              publisher: prev.publisher || "Veliqa Books",
+              tag: tag || prev.tag || "Veliqa Books",
+              market,
+              status: status || "live",
+              badge: badge || (status === "coming_soon" ? "Launching on Kindle" : "Available Now"),
+              description,
+              amazon_asin: extractAsin(primaryLink) || "",
+              amazon_url: extractAsin(primaryLink) ? ("https://www.amazon.com/dp/" + extractAsin(primaryLink)) : primaryLink,
+              gumroad_url: gumroadLink,
+              price_inr: priceInr,
+              price_usd: priceUsd,
+              price_display: price,
+              cover_image: coverPath,
+              bonus_pdf_url: bonusPdf
+            };
+          } else if (activeTarget === "products") {
+            updatedItem = {
+              ...prev,
+              id: slugId,
+              title,
+              subtitle,
+              tag: tag || prev.tag || "Digital Product",
+              market,
+              badge: badge || prev.badge || "Available Now",
+              price_inr: priceInr,
+              price_usd: priceUsd,
+              price_display: price,
+              description,
+              razorpay_url: primaryLink,
+              gumroad_url: gumroadLink,
+              free_url: freeLink,
+              highlights: highlights.length ? highlights : (prev.highlights || []),
+              cover_image: coverPath,
+              bonus_pdf_url: bonusPdf
+            };
+          } else {
+            updatedItem = {
+              ...prev,
+              id: slugId,
+              title,
+              subtitle,
+              tag: tag || prev.tag || "Free Interactive Tool",
+              market,
+              description,
+              url: primaryLink,
+              cover_image: coverPath,
+              bonus_pdf_url: bonusPdf
+            };
+          }
+
+          if (idx >= 0) arr[idx] = updatedItem;
+          else arr.unshift(updatedItem);
+          fresh[activeTarget] = arr;
+
+          const saveRes = await ghSaveCatalog(fresh, `${isEditing ? "Update" : "Publish"} ${activeTarget}: ${title}`);
+          commitUrl = saveRes.commit_url || "";
+        } else {
+          const pubRes = await webhookCall({
+            action: "publish_item",
+            target: activeTarget,
+            id: editId || undefined,
+            title,
+            subtitle,
+            price,
+            tag,
+            market,
+            price_inr: priceInr,
+            price_usd: priceUsd,
+            amazon_asin: extractAsin(primaryLink) || "",
+            buy_link: (extractAsin(primaryLink) ? ("https://www.amazon.com/dp/" + extractAsin(primaryLink)) : primaryLink) || gumroadLink,
+            description,
+            bonus_pdf_url: bonusPdf,
+            cover_image: coverPath
+          });
+          commitUrl = pubRes.commit_url || "";
+        }
+
+        setBoxStatus("status-box", "ok", `
+          <strong>✅ ${isEditing ? "Changes Saved to veliqa.in!" : "Published to veliqa.in!"}</strong><br/>
           GitHub Pages rebuilds automatically in ~30–60 seconds.
           <div class="status-links">
-            <a href="${pubRes.live_page_url}" target="_blank" rel="noopener">Open Live Page →</a>
-            ${pubRes.commit_url ? `<a href="${pubRes.commit_url}" target="_blank" rel="noopener">View Commit</a>` : ''}
-            ${coverPath ? `<a href="https://veliqa.in${coverPath}" target="_blank" rel="noopener">View Cover</a>` : ''}
+            <a href="${livePageUrl}" target="_blank" rel="noopener">Open Live Page →</a>
+            ${commitUrl ? `<a href="${commitUrl}" target="_blank" rel="noopener">View Commit</a>` : ''}
+            ${coverPath ? `<a href="${resolveImageUrl(coverPath)}" target="_blank" rel="noopener">View Cover</a>` : ''}
           </div>
         `);
 
-        // Reset form
-        e.target.reset();
-        document.getElementById("f-edit-id").value = "";
-        document.getElementById("f-existing-cover").value = "";
-        optimizedBase64 = "";
-        optimizedFilename = "";
-        document.getElementById("preview-wrap").style.display = "none";
-        switchTarget(activeTarget);
         await loadCatalog();
+        if (!isEditing) {
+          e.target.reset();
+          optimizedBase64 = "";
+          optimizedFilename = "";
+          document.getElementById("preview-wrap").style.display = "none";
+          switchTarget(activeTarget, false);
+        } else {
+          document.getElementById("f-existing-cover").value = coverPath;
+          optimizedBase64 = "";
+          optimizedFilename = "";
+        }
       } catch (err) {
-        setStatus("err", "❌ Publish failed: " + err.message);
+        setBoxStatus("status-box", "err", "❌ Save failed: " + escapeHtml(err.message));
       } finally {
         btn.disabled = false;
       }
     });
 
     document.getElementById("btn-refresh").addEventListener("click", loadCatalog);
+    updateConnectionUI();
+    switchTarget("books", false);
     loadCatalog();
   </script>
 </body>
