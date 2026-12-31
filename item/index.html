@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veliqa — Book &amp; Digital System Details</title>
+  <meta name="description" content="Full details, inside preview, USPs, FAQs, and verified buyer reviews for Veliqa Books and Digital Operating Systems by Tarun Sharma." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-0">
+  <header class="editorial-header sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="../" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-serif-editorial text-lg font-semibold" style="background-color: var(--ink-primary); color: var(--bg-canvas);">V</span>
+        <div class="leading-tight">
+          <span class="font-semibold tracking-tight text-base block">Veliqa</span>
+          <span class="font-mono-meta text-[10px] uppercase tracking-widest block" style="color: var(--ink-muted);">Books &amp; Systems</span>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium" style="color: var(--ink-secondary);" aria-label="Primary">
+        <a href="../books/" class="hover:opacity-100 opacity-85 transition-opacity">Books</a>
+        <a href="../products/" class="hover:opacity-100 opacity-85 transition-opacity">Digital OS</a>
+        <a href="../tools/" class="hover:opacity-100 opacity-85 transition-opacity">Free Tools</a>
+        <a href="../#about" class="hover:opacity-100 opacity-85 transition-opacity">About</a>
+        <a href="../#faq" class="hover:opacity-100 opacity-85 transition-opacity">FAQ</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="openSearchBtn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);" aria-label="Search catalog">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="hidden sm:inline">Search</span>
+        </button>
+        <button id="regionToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);" aria-label="Switch store region">
+          <span id="regionFlag" aria-hidden="true">🌍</span>
+          <span id="regionLabel" class="font-mono-meta text-[11px]">Global</span>
+        </button>
+        <button id="themeToggleBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);" aria-label="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">☾</span>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg border" style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-primary);" aria-label="Open menu" aria-expanded="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t px-4 py-3 space-y-1" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+      <a href="../" class="block px-3 py-2 rounded-lg text-sm font-medium">Home</a>
+      <a href="../books/" class="block px-3 py-2 rounded-lg text-sm font-medium">Books</a>
+      <a href="../products/" class="block px-3 py-2 rounded-lg text-sm font-medium">Digital Operating Systems</a>
+      <a href="../tools/" class="block px-3 py-2 rounded-lg text-sm font-medium">Free Micro-Tools</a>
+    </div>
+  </header>
+
+  <main id="itemPageRoot" class="flex-1">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+      <div class="font-mono-meta text-xs uppercase tracking-widest" style="color: var(--ink-muted);">Loading Veliqa Edition...</div>
+    </div>
+  </main>
+
+  <!-- Sticky Mobile Buy Bar -->
+  <div id="stickyMobileBuyBar" class="hidden md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-4 py-3 shadow-2xl" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="stickyItemTitle" class="text-xs font-semibold truncate"></div>
+        <div id="stickyItemPrice" class="font-mono-meta text-xs font-bold" style="color: var(--accent-primary);"></div>
+      </div>
+      <a id="stickyItemCta" href="#" target="_blank" rel="noopener noreferrer" class="btn-accent shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold">Buy Now ↗</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t py-10 mt-14" style="border-color: var(--border-hairline); background-color: var(--bg-surface);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs" style="color: var(--ink-muted);">
+      <div>
+        <div class="font-semibold text-sm" style="color: var(--ink-primary);">Veliqa · By Tarun Sharma</div>
+        <div class="mt-1">Practical Books, Digital Operating Systems &amp; Free Tools · India &amp; Global</div>
+      </div>
+      <div class="flex flex-wrap gap-4 font-medium">
+        <a href="../" class="hover:underline">Home</a>
+        <a href="../books/" class="hover:underline">Books</a>
+        <a href="../products/" class="hover:underline">Digital OS</a>
+        <a href="../tools/" class="hover:underline">Free Tools</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Search Modal -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 items-start justify-center pt-20 px-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border overflow-hidden shadow-2xl" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+      <div class="flex items-center gap-3 px-4 py-3 border-b" style="border-color: var(--border-hairline);">
+        <svg class="w-4 h-4 shrink-0" style="color: var(--ink-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdSearchInput" type="search" placeholder="Search books, systems, or free tools..." class="flex-1 bg-transparent text-sm outline-none" />
+        <button id="closeSearchModal" type="button" class="font-mono-meta text-xs px-2 py-1 rounded border" style="border-color: var(--border-hairline); color: var(--ink-muted);">ESC</button>
+      </div>
+      <div id="cmdSearchResults" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="../assets/app.js"></script>
+  <script>
+    window.initVeliqaSite({ page: 'item', rootPrefix: '../' });
+  </script>
+</body>
+</html>
