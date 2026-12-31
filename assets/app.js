@@ -398,6 +398,15 @@
       primaryLabel,
       secondaryUrl,
       secondaryLabel,
+      longDescription: raw.long_description || raw.description || raw.subtitle || '',
+      galleryImages: Array.isArray(raw.gallery_images)
+        ? raw.gallery_images.map(u => resolveAssetUrl(u, rootPrefix)).filter(Boolean)
+        : [],
+      usps: Array.isArray(raw.usps) ? raw.usps : [],
+      whatsInside: Array.isArray(raw.whats_inside) && raw.whats_inside.length > 0 ? raw.whats_inside : [],
+      itemFaqs: Array.isArray(raw.faqs) ? raw.faqs : [],
+      reviews: Array.isArray(raw.reviews) ? raw.reviews : [],
+      detailPageUrl: `${rootPrefix}item/?id=${encodeURIComponent(raw.id || `${type}-${idx}`)}`,
       previewType: /saas|mrr/i.test(raw.id || raw.title || '') ? 'saas-ledger' : 'profit-os'
     };
   }
@@ -620,8 +629,12 @@
 
       if (state.heroBookIndex >= state.books.length) state.heroBookIndex = 0;
       updateRegionUI();
-      renderHeroBook();
-      renderCatalog();
+      if (pageType === 'item') {
+        renderItemPage();
+      } else {
+        renderHeroBook();
+        renderCatalog();
+      }
     }
 
     function toggleRegion() {
@@ -652,9 +665,15 @@
       }
     } catch (e) {}
 
-    // Detail Modal
+    // Dedicated Sales Page Navigation (replaces thin popup modal)
     function openDetailModal(itemId) {
-      const item = state.allItems.find(i => i.id === itemId);
+      const item = state.allItems.find(i => i.id === itemId) || (state.allUnfiltered || []).find(i => i.id === itemId);
+      if (item && item.detailPageUrl) {
+        window.location.href = item.detailPageUrl;
+        return;
+      }
+      window.location.href = `${rootPrefix}item/?id=${encodeURIComponent(itemId)}`;
+      return;
       const modal = document.getElementById('detailModal');
       if (!item || !modal) return;
       document.getElementById('modalEyebrow').textContent = `${item.tag} · ${item.price}`;
@@ -714,6 +733,395 @@
             renderHeroBook();
           });
         });
+      }
+    }
+
+
+    function parsePairList(arr, defaultTitlePrefix) {
+      return (arr || []).map((entry, idx) => {
+        if (entry && typeof entry === 'object') {
+          return {
+            title: entry.title || entry.q || `${defaultTitlePrefix} ${idx + 1}`,
+            detail: entry.detail || entry.a || entry.text || ''
+          };
+        }
+        const s = String(entry || '').trim();
+        if (!s) return null;
+        if (s.includes('|')) {
+          const parts = s.split('|');
+          return { title: parts[0].trim(), detail: parts.slice(1).join('|').trim() };
+        }
+        return { title: s, detail: '' };
+      }).filter(Boolean);
+    }
+
+    function getDefaultUsps(item) {
+      if (item.type === 'books') {
+        return [
+          { title: 'Zero Fluff, Action-First', detail: 'Every chapter ends with a concrete daily step, script, or checklist you can execute in under 10 minutes.' },
+          { title: 'Built for Real Schedules', detail: 'Designed for busy adults and creators—no extreme monk-mode rules or unrealistic spreadsheets required.' },
+          { title: 'Kindle, Paperback & Companion Tools', detail: 'Read cleanly on any phone, Kindle E-Ink, or print copy, paired with free Veliqa digital utilities.' },
+          { title: 'One-Time Purchase, Yours Forever', detail: 'No recurring subscriptions or upsell traps—instant delivery directly via Amazon or Veliqa.' }
+        ];
+      }
+      if (item.type === 'products') {
+        return [
+          { title: 'Runs on Free Google Sheets', detail: 'Zero paid software or monthly SaaS subscriptions. Make your own private copy in 30 seconds.' },
+          { title: 'Mobile & Desktop Ready', detail: 'Log daily entries from your Android/iPhone and review automated dashboards on any screen.' },
+          { title: 'Plug-and-Play Formulas', detail: 'Pre-wired profit, margin, cashflow, and alert formulas—just type your numbers in the input cells.' },
+          { title: 'Instant Lifetime Delivery', detail: 'Receive direct access immediately after checkout along with setup instructions and bonus templates.' }
+        ];
+      }
+      return [
+        { title: '100% Free Browser Utility', detail: 'Opens directly in your phone or desktop browser—zero signups, zero credit cards, zero paywalls.' },
+        { title: 'Private by Design', detail: 'All calculations run locally on your device so your numbers never leave your browser.' }
+      ];
+    }
+
+    function getDefaultItemFaqs(item) {
+      if (item.type === 'books') {
+        return [
+          { q: 'How do I receive the book after clicking Buy?', a: 'You are routed automatically to your local Amazon store (Amazon.in in India, Amazon.com in the US, or your local regional store) or checkout page for instant Kindle / Paperback delivery.' },
+          { q: 'Can I read this on my smartphone without a Kindle device?', a: 'Yes! Download the free Kindle app on Android or iOS, or order the printed Paperback edition directly on Amazon.' },
+          { q: 'Do I need any prior finance or productivity experience?', a: 'Not at all. Every framework is written in plain, non-judgmental language with step-by-step daily checklists.' },
+          { q: 'Are there any hidden subscriptions?', a: 'No. You pay once and own the book forever, plus you get free access to companion tools on veliqa.in/tools/.' }
+        ];
+      }
+      if (item.type === 'products') {
+        return [
+          { q: 'Do I need Microsoft Excel or any paid subscription?', a: 'No. This Digital Operating System runs 100% inside a free Google Account (Google Sheets) on mobile and desktop.' },
+          { q: 'How quickly will I get access after payment?', a: 'Delivery is instant. Right after payment via UPI, Card, or PayPal, you receive your private template link and step-by-step setup guide.' },
+          { q: 'How do I copy the Google Sheet on an Android phone?', a: 'Open the shared link in the Google Sheets app, tap the 3-dot menu (⋮) in the top right → Share & export → Make a copy to save your private editable version.' },
+          { q: 'Is this a one-time payment?', a: 'Yes—pay once and use it forever for your business with zero recurring fees.' }
+        ];
+      }
+      return [
+        { q: 'Is this tool really 100% free?', a: 'Yes—no login, no email wall, and no trial expiry. Bookmark it and use it anytime.' },
+        { q: 'Does it work on Android phones?', a: 'Yes, every Veliqa micro-tool is tested mobile-first so it works smoothly on phone screens.' }
+      ];
+    }
+
+    function renderItemPage() {
+      const root = document.getElementById('itemPageRoot');
+      if (!root) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const itemId = (params.get('id') || '').trim();
+      const pool = state.allUnfiltered && state.allUnfiltered.length ? state.allUnfiltered : state.allItems;
+      const item = pool.find(i => i.id === itemId) || state.allItems[0];
+
+      if (!item) {
+        root.innerHTML = `
+          <div class="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
+            <h1 class="font-serif-editorial text-3xl font-medium">Item not found</h1>
+            <p class="text-sm" style="color: var(--ink-muted);">This edition may have moved or been updated.</p>
+            <a href="${rootPrefix}" class="btn-primary inline-block px-5 py-3 rounded-xl text-sm font-semibold">Back to Veliqa Catalog</a>
+          </div>
+        `;
+        return;
+      }
+
+      document.title = `${item.title} — Veliqa`;
+      const sectionLabel = item.type === 'books' ? 'Books' : item.type === 'products' ? 'Digital OS' : 'Free Tools';
+      const sectionUrl = `${rootPrefix}${item.type}/`;
+
+      // Build media gallery list (coverImage + galleryImages, deduplicated)
+      const mediaList = [];
+      if (item.coverImage) mediaList.push(item.coverImage);
+      (item.galleryImages || []).forEach(img => {
+        if (img && !mediaList.includes(img)) mediaList.push(img);
+      });
+
+      const usps = item.usps && item.usps.length ? parsePairList(item.usps, 'Key Benefit') : getDefaultUsps(item);
+      const insideItems = (item.whatsInside && item.whatsInside.length ? item.whatsInside : item.highlights) || [];
+      const faqs = item.itemFaqs && item.itemFaqs.length ? parsePairList(item.itemFaqs, 'Question') : getDefaultItemFaqs(item);
+      const reviews = (item.reviews || []).map(r => {
+        if (r && typeof r === 'object') return r;
+        const parts = String(r || '').split('|').map(s => s.trim());
+        if (parts.length >= 3) return { name: parts[0], rating: Number(parts[1]) || 5, text: parts.slice(2).join(' | ') };
+        return parts[0] ? { name: 'Verified Reader', rating: 5, text: parts[0] } : null;
+      }).filter(Boolean);
+
+      const related = state.allItems.filter(x => x.id !== item.id).slice(0, 3);
+      const store = getAmazonStore(state.geo.country, state.geo.region);
+      const regionNote = state.geo.region === 'IN'
+        ? '🇮🇳 Showing India Store pricing & local checkout'
+        : `🌍 Showing Global Store (${store.label} / USD)`;
+
+      const mainVisualHtml = mediaList.length > 0
+        ? `
+          <div class="editorial-card rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center" style="background-color: var(--bg-subtle);">
+            <div class="${item.type === 'books' ? 'w-60 sm:w-72 aspect-[2/3]' : 'w-full aspect-[16/10]'} rounded-xl overflow-hidden shadow-2xl border" style="border-color: var(--border-strong); background-color: var(--bg-surface);">
+              <img id="mainGalleryImg" src="${escapeHtml(mediaList[0])}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />
+            </div>
+            ${mediaList.length > 1 ? `
+              <div class="flex items-center justify-center gap-2.5 mt-4 flex-wrap">
+                ${mediaList.map((src, idx) => `
+                  <button type="button" data-gallery-src="${escapeHtml(src)}"
+                          class="w-14 h-14 rounded-lg overflow-hidden border-2 transition-all ${idx === 0 ? 'opacity-100 scale-105' : 'opacity-65 hover:opacity-100'}"
+                          style="border-color: ${idx === 0 ? 'var(--accent-primary)' : 'var(--border-hairline)'};">
+                    <img src="${escapeHtml(src)}" alt="Preview ${idx + 1}" class="w-full h-full object-cover" />
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `
+        : (item.type === 'books'
+            ? `<div class="editorial-card rounded-2xl p-8 flex justify-center" style="background-color: var(--bg-subtle);"><div class="w-60 sm:w-64 aspect-[2/3]">${renderBookJacketHTML(item, false)}</div></div>`
+            : `<div class="editorial-card rounded-2xl p-5">${renderOSPreview(item)}</div>`
+          );
+
+      root.innerHTML = `
+        <!-- Breadcrumb -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-meta" style="color: var(--ink-muted);">
+          <div class="flex items-center gap-2">
+            <a href="${rootPrefix}" class="hover:underline">Home</a>
+            <span>/</span>
+            <a href="${sectionUrl}" class="hover:underline">${sectionLabel}</a>
+            <span>/</span>
+            <span class="truncate max-w-[200px] sm:max-w-xs" style="color: var(--ink-primary);">${escapeHtml(item.title)}</span>
+          </div>
+          <button id="copyItemLinkBtn" type="button" class="px-2.5 py-1 rounded-lg border hover:opacity-80" style="border-color: var(--border-hairline); color: var(--ink-secondary);">🔗 Share Page</button>
+        </div>
+
+        <!-- Hero Product Split -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div class="lg:col-span-5 space-y-3">
+              ${mainVisualHtml}
+              <div class="text-center font-mono-meta text-[11px]" style="color: var(--ink-muted);">${regionNote}</div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono-meta text-[11px] px-2.5 py-1 rounded-full" style="background-color: var(--trust-soft); color: var(--trust-emerald);">${escapeHtml(item.badge)}</span>
+                <span class="font-mono-meta text-[11px] px-2.5 py-1 rounded-full" style="background-color: var(--bg-subtle); color: var(--ink-secondary);">${escapeHtml(item.tag)}</span>
+              </div>
+
+              <div>
+                <h1 class="font-serif-editorial text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] font-medium">${escapeHtml(item.title)}</h1>
+                ${item.subtitle ? `<p class="text-base sm:text-lg mt-2.5 leading-relaxed" style="color: var(--ink-secondary);">${escapeHtml(item.subtitle)}</p>` : ''}
+              </div>
+
+              <div class="flex items-baseline gap-3 pt-1">
+                <span class="font-serif-editorial text-3xl font-semibold" style="color: var(--ink-primary);">${escapeHtml(item.price)}</span>
+                <span class="font-mono-meta text-xs" style="color: var(--ink-muted);">${item.isFree ? 'Free Forever · No Signup' : 'One-Time Payment · Instant Access'}</span>
+              </div>
+
+              <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink-secondary);">${escapeHtml(item.longDescription)}</p>
+
+              <!-- Primary Action Buttons -->
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <a href="${escapeHtml(item.primaryUrl)}" target="_blank" rel="noopener noreferrer"
+                   class="btn-accent flex-1 min-w-[200px] py-3.5 px-6 rounded-xl text-sm font-semibold text-center shadow-md">
+                  ${escapeHtml(item.primaryLabel)}
+                </a>
+                ${item.secondaryUrl ? `
+                  <a href="${escapeHtml(item.secondaryUrl)}" target="_blank" rel="noopener noreferrer"
+                     class="btn-outline py-3.5 px-5 rounded-xl text-sm font-semibold text-center">
+                    ${escapeHtml(item.secondaryLabel)}
+                  </a>
+                ` : ''}
+              </div>
+
+              <!-- Trust Strip -->
+              <div class="grid grid-cols-3 gap-3 pt-4 border-t" style="border-color: var(--border-hairline);">
+                <div class="p-3 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+                  <div class="font-mono-meta text-[11px] font-semibold">Instant Delivery</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--ink-muted);">Immediate digital access</div>
+                </div>
+                <div class="p-3 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+                  <div class="font-mono-meta text-[11px] font-semibold">Zero Subscriptions</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--ink-muted);">Own it for life</div>
+                </div>
+                <div class="p-3 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-hairline);">
+                  <div class="font-mono-meta text-[11px] font-semibold">By Tarun Sharma</div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--ink-muted);">Veliqa Edition</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: Key USPs (Why This Works) -->
+        <section class="paper-band py-12 border-y" style="border-color: var(--border-hairline);">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-7">
+              <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">Why This Stands Out</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium mt-1">Built for Real Execution, Not Shelfware</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              ${usps.map((u, idx) => `
+                <div class="editorial-card rounded-2xl p-5 flex items-start gap-3.5">
+                  <span class="font-mono-meta text-xs font-bold w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); color: var(--accent-soft-ink);">0${idx + 1}</span>
+                  <div>
+                    <h3 class="font-semibold text-base">${escapeHtml(u.title)}</h3>
+                    ${u.detail ? `<p class="text-sm mt-1 leading-relaxed" style="color: var(--ink-secondary);">${escapeHtml(u.detail)}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: What's Inside / Preview -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5">
+              <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--trust-emerald);">Inside Preview</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium mt-1">What You Get Inside</h2>
+              <p class="text-sm mt-2.5 leading-relaxed" style="color: var(--ink-secondary);">
+                Every section is structured so you can apply it on Day 1 without wading through filler theory.
+              </p>
+              <div class="mt-5">
+                <a href="${escapeHtml(item.primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary inline-block px-5 py-3 rounded-xl text-xs font-semibold">${escapeHtml(item.primaryLabel)}</a>
+              </div>
+            </div>
+            <div class="lg:col-span-7 space-y-3">
+              ${insideItems.map((h, i) => `
+                <div class="editorial-card rounded-xl p-4 flex items-start gap-3.5">
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5" style="background-color: var(--trust-soft); color: var(--trust-emerald);">✓</span>
+                  <div class="text-sm leading-relaxed" style="color: var(--ink-primary);">${escapeHtml(h)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Verified Customer Reviews / Reader Promise -->
+        <section class="paper-band py-12 border-y" style="border-color: var(--border-hairline);">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-7">
+              <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">Reader &amp; Buyer Feedback</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium mt-1">${reviews.length ? 'What Buyers Are Saying' : 'Verified Platform Guarantee'}</h2>
+            </div>
+            ${reviews.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                ${reviews.map(r => `
+                  <article class="editorial-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="text-sm tracking-widest mb-2" style="color: var(--accent-primary);">${'★'.repeat(Math.min(5, Math.max(1, r.rating || 5)))}</div>
+                      <p class="text-sm leading-relaxed" style="color: var(--ink-secondary);">“${escapeHtml(r.text)}”</p>
+                    </div>
+                    <div class="pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border-hairline);">
+                      <span class="font-semibold">${escapeHtml(r.name || 'Verified Buyer')}</span>
+                      <span class="font-mono-meta text-[10px]" style="color: var(--trust-emerald);">✓ Verified</span>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="editorial-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div class="space-y-2 max-w-2xl">
+                  <div class="font-mono-meta text-xs font-semibold" style="color: var(--trust-emerald);">✓ 100% Authentic Publishing · Zero Fake Reviews</div>
+                  <h3 class="font-serif-editorial text-xl sm:text-2xl font-medium">Read verified ratings directly on Amazon, Gumroad, or Topmate</h3>
+                  <p class="text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                    We only publish real, verified reader reviews here. Check live buyer ratings and leave your honest feedback directly on the checkout platform after trying this edition.
+                  </p>
+                </div>
+                <a href="${escapeHtml(item.primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-accent shrink-0 px-5 py-3 rounded-xl text-xs font-semibold">${escapeHtml(item.primaryLabel)}</a>
+              </div>
+            `}
+          </div>
+        </section>
+
+        <!-- Section 4: Product-Specific FAQs -->
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="mb-6">
+            <span class="font-mono-meta text-[11px] uppercase tracking-widest" style="color: var(--accent-primary);">Questions Answered</span>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-medium mt-1">Frequently Asked Questions</h2>
+          </div>
+          <div id="itemFaqList" class="space-y-3">
+            ${faqs.map((f, idx) => `
+              <div class="editorial-card rounded-xl overflow-hidden">
+                <button type="button" data-item-faq="${idx}" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4" aria-expanded="${idx === 0}">
+                  <span class="font-medium text-sm sm:text-base">${escapeHtml(f.title)}</span>
+                  <span class="font-mono-meta text-lg shrink-0 transition-transform ${idx === 0 ? 'rotate-45' : ''}" style="color: var(--accent-primary);">+</span>
+                </button>
+                <div class="${idx === 0 ? 'block' : 'hidden'} px-5 pb-4 text-sm leading-relaxed border-t pt-3" style="color: var(--ink-secondary); border-color: var(--border-hairline);">
+                  ${escapeHtml(f.detail)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Section 5: Related Items -->
+        ${related.length ? `
+          <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+            <div class="flex items-center justify-between border-b pb-3 mb-6" style="border-color: var(--border-hairline);">
+              <h2 class="font-serif-editorial text-2xl font-medium">More from Veliqa</h2>
+              <a href="${rootPrefix}" class="font-mono-meta text-xs hover:underline" style="color: var(--accent-primary);">View Full Catalog →</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              ${related.map(rel => `
+                <a href="${escapeHtml(rel.detailPageUrl)}" class="editorial-card rounded-2xl p-5 flex flex-col justify-between gap-3 block">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="font-mono-meta text-[10px] px-2 py-0.5 rounded-full" style="background-color: var(--bg-subtle); color: var(--ink-secondary);">${escapeHtml(rel.badge)}</span>
+                      <span class="font-mono-meta text-xs font-semibold">${escapeHtml(rel.price)}</span>
+                    </div>
+                    <h3 class="font-serif-editorial text-lg font-medium leading-snug">${escapeHtml(rel.title)}</h3>
+                    <p class="text-xs mt-1.5 line-clamp-2" style="color: var(--ink-secondary);">${escapeHtml(rel.description)}</p>
+                  </div>
+                  <div class="font-mono-meta text-xs font-semibold pt-2" style="color: var(--accent-primary);">View Full Page →</div>
+                </a>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
+      `;
+
+      // Wire gallery thumbnails
+      root.querySelectorAll('[data-gallery-src]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mainImg = document.getElementById('mainGalleryImg');
+          if (mainImg) mainImg.src = btn.dataset.gallerySrc;
+          root.querySelectorAll('[data-gallery-src]').forEach(b => {
+            const active = b === btn;
+            b.style.borderColor = active ? 'var(--accent-primary)' : 'var(--border-hairline)';
+            b.classList.toggle('opacity-100', active);
+            b.classList.toggle('scale-105', active);
+            b.classList.toggle('opacity-65', !active);
+          });
+        });
+      });
+
+      // Wire FAQ toggles
+      root.querySelectorAll('[data-item-faq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = btn.nextElementSibling;
+          const plus = btn.querySelector('span:last-child');
+          const isHidden = body.classList.toggle('hidden');
+          body.classList.toggle('block', !isHidden);
+          if (plus) plus.classList.toggle('rotate-45', !isHidden);
+          btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+      });
+
+      // Wire share link copy
+      const copyBtn = document.getElementById('copyItemLinkBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const shareUrl = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(() => showToast('Sales page link copied!'));
+          } else {
+            showToast('Link ready: ' + shareUrl);
+          }
+        });
+      }
+
+      // Wire Sticky Mobile Buy Bar
+      const stickyBar = document.getElementById('stickyMobileBuyBar');
+      if (stickyBar) {
+        document.getElementById('stickyItemTitle').textContent = item.title;
+        document.getElementById('stickyItemPrice').textContent = item.price;
+        const cta = document.getElementById('stickyItemCta');
+        cta.href = item.primaryUrl;
+        cta.textContent = item.primaryLabel;
+        stickyBar.classList.remove('hidden');
       }
     }
 
@@ -799,7 +1207,7 @@
                     <p class="text-xs leading-relaxed mt-2" style="color: var(--ink-secondary);">${escapeHtml(book.description)}</p>
                   </div>
                   <div class="mt-5 pt-4 border-t flex items-center gap-2" style="border-color: var(--border-hairline);">
-                    <button type="button" data-open-detail="${escapeHtml(book.id)}" class="btn-outline flex-1 py-2.5 rounded-xl text-xs font-semibold">Look Inside</button>
+                    <a href="${escapeHtml(book.detailPageUrl)}" class="btn-outline flex-1 py-2.5 rounded-xl text-xs font-semibold text-center">Full Details</a>
                     <a href="${escapeHtml(book.primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-semibold text-center">${escapeHtml(book.primaryLabel)}</a>
                   </div>
                 </article>
@@ -835,7 +1243,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                       <a href="${escapeHtml(prod.primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-accent flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-semibold text-center">${escapeHtml(prod.primaryLabel)}</a>
                       ${prod.secondaryUrl ? `<a href="${escapeHtml(prod.secondaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-2.5 px-4 rounded-xl text-xs font-semibold text-center">${escapeHtml(prod.secondaryLabel)}</a>` : ''}
-                      <button type="button" data-open-detail="${escapeHtml(prod.id)}" class="btn-outline py-2.5 px-3.5 rounded-xl text-xs font-semibold">Details</button>
+                      <a href="${escapeHtml(prod.detailPageUrl)}" class="btn-outline py-2.5 px-3.5 rounded-xl text-xs font-semibold text-center">Full Details</a>
                     </div>
                     <div class="font-mono-meta text-[11px]" style="color: var(--ink-muted);">Works on free Google Accounts · Instant access · Zero monthly fees</div>
                   </div>
@@ -863,7 +1271,7 @@
                   </div>
                   <div class="pt-4 border-t flex items-center gap-2.5" style="border-color: var(--border-hairline);">
                     <a href="${escapeHtml(tool.primaryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-center">${escapeHtml(tool.primaryLabel)}</a>
-                    <button type="button" data-open-detail="${escapeHtml(tool.id)}" class="btn-outline py-2.5 px-4 rounded-xl text-xs font-semibold">Overview</button>
+                    <a href="${escapeHtml(tool.detailPageUrl)}" class="btn-outline py-2.5 px-4 rounded-xl text-xs font-semibold text-center">Full Details</a>
                   </div>
                 </article>
               `).join('')}
