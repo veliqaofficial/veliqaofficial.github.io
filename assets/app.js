@@ -710,21 +710,81 @@
       modal.classList.remove('flex');
     }
 
-    // Hero Book Showcase (Home only)
+    // Hero 3-Book Coverflow Showcase (Home only — 3 covers visible, center pops up, swipe & side-click)
     function renderHeroBook() {
       const target = document.getElementById('heroBookRender');
-      if (!target || state.books.length === 0) return;
-      const book = state.books[state.heroBookIndex % state.books.length];
-      target.innerHTML = renderBookJacketHTML(book, false);
+      if (!target) return;
+      const books = state.books || [];
+      if (books.length === 0) {
+        target.innerHTML = `<div class="text-xs font-mono-meta" style="color: var(--ink-muted);">No books in this region yet.</div>`;
+        return;
+      }
+
+      const n = books.length;
+      const curIdx = ((state.heroBookIndex % n) + n) % n;
+      state.heroBookIndex = curIdx;
+      const activeBook = books[curIdx];
+
+      let slots = [];
+      if (n === 1) {
+        slots = [{ idx: 0, pos: 'center' }];
+      } else if (n === 2) {
+        slots = [
+          { idx: curIdx, pos: 'center' },
+          { idx: (curIdx + 1) % 2, pos: 'right' }
+        ];
+      } else {
+        slots = [
+          { idx: (curIdx - 1 + n) % n, pos: 'left' },
+          { idx: curIdx, pos: 'center' },
+          { idx: (curIdx + 1) % n, pos: 'right' }
+        ];
+      }
+
+      target.innerHTML = slots.map(slot => {
+        const b = books[slot.idx];
+        const isCenter = slot.pos === 'center';
+        const sizeCls = isCenter
+          ? 'w-36 sm:w-44 z-20 scale-105 opacity-100'
+          : 'w-24 sm:w-28 z-10 scale-90 opacity-70 hover:opacity-95';
+        const tiltStyle = slot.pos === 'left'
+          ? 'transform: perspective(700px) rotateY(14deg) translateX(6px);'
+          : slot.pos === 'right'
+            ? 'transform: perspective(700px) rotateY(-14deg) translateX(-6px);'
+            : 'transform: translateY(-6px); filter: drop-shadow(0 18px 26px rgba(20, 20, 19, 0.28));';
+        const ringStyle = isCenter ? 'box-shadow: 0 0 0 2px var(--accent-primary); border-radius: 10px;' : '';
+        return `
+          <div data-coverflow-idx="${slot.idx}" data-coverflow-pos="${slot.pos}"
+               role="button" tabindex="0" aria-label="${escapeHtml(b.title)}"
+               class="aspect-[2/3] shrink-0 cursor-pointer transition-all duration-300 ease-out ${sizeCls}"
+               style="${tiltStyle} ${ringStyle}">
+            ${renderBookJacketHTML(b, !isCenter)}
+          </div>
+        `;
+      }).join('');
+
+      target.querySelectorAll('[data-coverflow-idx]').forEach(el => {
+        el.addEventListener('click', () => {
+          const clickedIdx = Number(el.dataset.coverflowIdx);
+          if (el.dataset.coverflowPos === 'center') {
+            openDetailModal(books[clickedIdx].id);
+          } else {
+            state.heroBookIndex = clickedIdx;
+            renderHeroBook();
+          }
+        });
+      });
+
       const titleEl = document.getElementById('heroBookTitle');
       const metaEl = document.getElementById('heroBookMeta');
-      if (titleEl) titleEl.textContent = book.title;
-      if (metaEl) metaEl.textContent = `${book.badge} · ${book.price}`;
+      if (titleEl) titleEl.textContent = activeBook.title;
+      if (metaEl) metaEl.textContent = `${activeBook.badge} · ${activeBook.price}`;
+
       const dots = document.getElementById('heroBookDots');
       if (dots) {
-        dots.innerHTML = state.books.map((b, idx) => `
+        dots.innerHTML = books.map((b, idx) => `
           <button type="button" data-hero-dot="${idx}"
-                  class="h-1.5 rounded-full transition-all ${idx === state.heroBookIndex ? 'w-5' : 'w-1.5 opacity-40'}"
+                  class="h-1.5 rounded-full transition-all ${idx === curIdx ? 'w-5' : 'w-1.5 opacity-40'}"
                   style="background-color: var(--ink-primary);" aria-label="Show ${escapeHtml(b.title)}"></button>
         `).join('');
         dots.querySelectorAll('[data-hero-dot]').forEach(btn => {
@@ -735,7 +795,6 @@
         });
       }
     }
-
 
     function parsePairList(arr, defaultTitlePrefix) {
       return (arr || []).map((entry, idx) => {
@@ -778,26 +837,75 @@
       ];
     }
 
-    function getDefaultItemFaqs(item) {
+    function getDefaultItemFaqs(item, store) {
+      const title = item.title || 'this Veliqa edition';
+      const price = item.price || 'a one-time payment';
+      const storeName = (store && store.label) || 'Amazon';
+      const highlightText = (item.highlights && item.highlights.length)
+        ? item.highlights.slice(0, 3).join('; ') + '.'
+        : (item.description || 'Step-by-step practical frameworks built for immediate daily execution.');
+
       if (item.type === 'books') {
         return [
-          { q: 'How do I receive the book after clicking Buy?', a: 'You are routed automatically to your local Amazon store (Amazon.in in India, Amazon.com in the US, or your local regional store) or checkout page for instant Kindle / Paperback delivery.' },
-          { q: 'Can I read this on my smartphone without a Kindle device?', a: 'Yes! Download the free Kindle app on Android or iOS, or order the printed Paperback edition directly on Amazon.' },
-          { q: 'Do I need any prior finance or productivity experience?', a: 'Not at all. Every framework is written in plain, non-judgmental language with step-by-step daily checklists.' },
-          { q: 'Are there any hidden subscriptions?', a: 'No. You pay once and own the book forever, plus you get free access to companion tools on veliqa.in/tools/.' }
+          {
+            title: `What will I actually get inside "${title}"?`,
+            detail: `${item.description || item.subtitle} Key takeaways inside include: ${highlightText}`
+          },
+          {
+            title: `How do I buy and read "${title}" on my phone or Kindle?`,
+            detail: `Clicking Buy routes you automatically to your local store (${storeName} or Veliqa checkout). You can read it immediately on the free Kindle app (Android/iOS), any Kindle device, or order the printed edition where available.`
+          },
+          {
+            title: `Who is "${title}" best suited for?`,
+            detail: `It is written specifically for readers looking for ${item.tag || 'practical, fluff-free guidance'}—designed to fit real busy schedules with short, actionable daily steps rather than dense theory.`
+          },
+          {
+            title: `Is ${price} a one-time purchase with zero hidden fees?`,
+            detail: `Yes. You pay once and keep "${title}" permanently in your library, with free access to Veliqa companion web utilities anytime.`
+          },
+          {
+            title: `Do I need any prior background before starting?`,
+            detail: `Not at all. Every chapter uses plain, non-judgmental language with checklists and scripts you can apply on Day 1.`
+          }
         ];
       }
       if (item.type === 'products') {
         return [
-          { q: 'Do I need Microsoft Excel or any paid subscription?', a: 'No. This Digital Operating System runs 100% inside a free Google Account (Google Sheets) on mobile and desktop.' },
-          { q: 'How quickly will I get access after payment?', a: 'Delivery is instant. Right after payment via UPI, Card, or PayPal, you receive your private template link and step-by-step setup guide.' },
-          { q: 'How do I copy the Google Sheet on an Android phone?', a: 'Open the shared link in the Google Sheets app, tap the 3-dot menu (⋮) in the top right → Share & export → Make a copy to save your private editable version.' },
-          { q: 'Is this a one-time payment?', a: 'Yes—pay once and use it forever for your business with zero recurring fees.' }
+          {
+            title: `What does "${title}" include?`,
+            detail: `${item.description || item.subtitle} Core highlights: ${highlightText}`
+          },
+          {
+            title: `Do I need paid software or a monthly subscription to run "${title}"?`,
+            detail: `No. "${title}" runs cleanly inside a standard free Google Account (Google Sheets) on both Android/iOS and desktop. ${price} is a one-time payment with lifetime access.`
+          },
+          {
+            title: `How quickly do I get access after checkout?`,
+            detail: `Delivery is instant. Right after completing payment via UPI, Card, or PayPal, you receive your direct access link and quick-start setup instructions.`
+          },
+          {
+            title: `How do I save my own editable copy on an Android phone?`,
+            detail: `Open the template link in the Google Sheets app, tap the 3-dot menu (⋮) in the top right → Share & export → Make a copy. That creates your own private editable version in Google Drive.`
+          },
+          {
+            title: `Can I customize the categories and numbers for my own business?`,
+            detail: `Yes—every input cell is clearly marked so you can enter your own products, pricing, and daily metrics while all dashboards and formulas calculate automatically.`
+          }
         ];
       }
       return [
-        { q: 'Is this tool really 100% free?', a: 'Yes—no login, no email wall, and no trial expiry. Bookmark it and use it anytime.' },
-        { q: 'Does it work on Android phones?', a: 'Yes, every Veliqa micro-tool is tested mobile-first so it works smoothly on phone screens.' }
+        {
+          title: `Is "${title}" completely free to use?`,
+          detail: `Yes—100% free forever with zero account signup, zero credit card, and zero paywalls.`
+        },
+        {
+          title: `What problem does "${title}" help solve?`,
+          detail: `${item.subtitle || item.description} It opens directly in your browser so you can get answers in under 2 minutes.`
+        },
+        {
+          title: `Does it work smoothly on Android and iPhone?`,
+          detail: `Yes, all Veliqa micro-tools are built mobile-first and run locally in your browser without storing your private numbers on a server.`
+        }
       ];
     }
 
@@ -834,7 +942,8 @@
 
       const usps = item.usps && item.usps.length ? parsePairList(item.usps, 'Key Benefit') : getDefaultUsps(item);
       const insideItems = (item.whatsInside && item.whatsInside.length ? item.whatsInside : item.highlights) || [];
-      const faqs = item.itemFaqs && item.itemFaqs.length ? parsePairList(item.itemFaqs, 'Question') : getDefaultItemFaqs(item);
+      const store = getAmazonStore(state.geo.country, state.geo.region);
+      const faqs = item.itemFaqs && item.itemFaqs.length ? parsePairList(item.itemFaqs, 'Question') : getDefaultItemFaqs(item, store);
       const reviews = (item.reviews || []).map(r => {
         if (r && typeof r === 'object') return r;
         const parts = String(r || '').split('|').map(s => s.trim());
@@ -843,7 +952,6 @@
       }).filter(Boolean);
 
       const related = state.allItems.filter(x => x.id !== item.id).slice(0, 3);
-      const store = getAmazonStore(state.geo.country, state.geo.region);
       const regionNote = state.geo.region === 'IN'
         ? '🇮🇳 Showing India Store pricing & local checkout'
         : `🌍 Showing Global Store (${store.label} / USD)`;
@@ -1401,7 +1509,26 @@
     if (prevBook) prevBook.addEventListener('click', () => { if (!state.books.length) return; state.heroBookIndex = (state.heroBookIndex - 1 + state.books.length) % state.books.length; renderHeroBook(); });
     if (nextBook) nextBook.addEventListener('click', () => { if (!state.books.length) return; state.heroBookIndex = (state.heroBookIndex + 1) % state.books.length; renderHeroBook(); });
     if (inspectBook) inspectBook.addEventListener('click', () => state.books[state.heroBookIndex] && openDetailModal(state.books[state.heroBookIndex].id));
-    if (heroBookRender) heroBookRender.addEventListener('click', () => state.books[state.heroBookIndex] && openDetailModal(state.books[state.heroBookIndex].id));
+    const heroStage = document.getElementById('heroBookStage');
+    if (heroStage) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      heroStage.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      heroStage.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches.length || state.books.length < 2) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) state.heroBookIndex = (state.heroBookIndex + 1) % state.books.length;
+          else state.heroBookIndex = (state.heroBookIndex - 1 + state.books.length) % state.books.length;
+          renderHeroBook();
+        }
+      }, { passive: true });
+    }
 
     document.querySelectorAll('#filterPills [data-filter]').forEach(pill => {
       pill.addEventListener('click', () => {
