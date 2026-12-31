@@ -460,6 +460,33 @@
         <input type="url" id="f-bonus" placeholder="https://drive.google.com/... or https://veliqa.in/..." />
       </div>
 
+      <details style="margin:14px 0;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
+        <summary style="cursor:pointer;font-size:0.84rem;font-weight:800;color:var(--accent);">✨ Full Sales Page Content (Gallery, USPs, FAQs &amp; Reviews — Optional)</summary>
+        <div style="margin-top:12px;">
+          <div class="field">
+            <label for="f-gallery-files">Extra Preview Screenshots <span class="opt">(Upload multiple from phone)</span></label>
+            <input type="file" id="f-gallery-files" accept="image/*" multiple style="padding:10px;background:var(--surface);border-radius:10px;" />
+            <div id="gallery-preview-list" style="margin-top:8px;font-size:0.76rem;color:var(--muted);"></div>
+          </div>
+          <div class="field">
+            <label for="f-usps">Key USPs <span class="opt">(1 per line: Title | Benefit)</span></label>
+            <textarea id="f-usps" placeholder="Zero Fluff Playbook | Actionable daily steps in 10 minutes&#10;Real-World Scripts | Copy-paste replies for social pressure"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-whats-inside">What's Inside / Chapters or Tabs <span class="opt">(1 per line)</span></label>
+            <textarea id="f-whats-inside" placeholder="Week 1: Audit &amp; Spending Freeze&#10;Week 2: 10-Minute Urge-Breaking Scripts&#10;30-Day Printable Tracker"></textarea>
+          </div>
+          <div class="field">
+            <label for="f-faqs">Product FAQs <span class="opt">(1 per line: Question? | Answer)</span></label>
+            <textarea id="f-faqs" placeholder="Can I read this on my phone? | Yes, via the free Kindle app on Android or iOS."></textarea>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="f-reviews">Verified Customer Reviews <span class="opt">(1 per line: Name | 5 | Exact quote)</span></label>
+            <textarea id="f-reviews" placeholder="Rahul M. | 5 | Saved ₹8,500 in my first 20 days without feeling restricted."></textarea>
+          </div>
+        </div>
+      </details>
+
       <input type="hidden" id="f-existing-cover" value="" />
       <input type="hidden" id="f-edit-id" value="" />
 
@@ -485,6 +512,9 @@
     let searchQuery = "";
     let optimizedBase64 = "";
     let optimizedFilename = "";
+      existingGalleryUrls = [];
+      pendingGalleryFiles = [];
+      renderGalleryMeta();
     let liveCatalog = { books: [], products: [], tools: [] };
     let liveCatalogSha = "";
 
@@ -562,6 +592,66 @@
       btn.addEventListener("click", () => setMarket(btn.dataset.market));
     });
     document.getElementById("f-buy-link").addEventListener("input", updateAsinHint);
+
+    let existingGalleryUrls = [];
+    let pendingGalleryFiles = [];
+
+    window.copySalesUrl = (id) => {
+      const url = `${SITE_ORIGIN}/item/?id=${encodeURIComponent(id)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => alert("✅ Sales Page URL copied:\n" + url));
+      } else {
+        prompt("Copy Sales Page URL:", url);
+      }
+    };
+
+    function renderGalleryMeta() {
+      const el = document.getElementById("gallery-preview-list");
+      if (!el) return;
+      const parts = [];
+      if (existingGalleryUrls.length) parts.push(`${existingGalleryUrls.length} live preview image(s) saved`);
+      if (pendingGalleryFiles.length) parts.push(`${pendingGalleryFiles.length} new screenshot(s) ready to upload`);
+      el.textContent = parts.join(" · ") || "No extra screenshots added yet.";
+    }
+
+    document.getElementById("f-gallery-files").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 6);
+      pendingGalleryFiles = [];
+      for (const file of files) {
+        const b64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1000;
+              let w = img.width, h = img.height;
+              if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+              const c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              const ctx = c.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL("image/jpeg", 0.80).split(",")[1]);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        pendingGalleryFiles.push({ name: file.name, base64: b64 });
+      }
+      renderGalleryMeta();
+    });
+
+    function parseLineObjs(raw, mode) {
+      return String(raw || "").split("\n").map(s => s.trim()).filter(Boolean).map(line => {
+        const parts = line.split("|").map(x => x.trim());
+        if (mode === "usp") return { title: parts[0], detail: parts.slice(1).join(" | ") };
+        if (mode === "faq") return { q: parts[0], a: parts.slice(1).join(" | ") };
+        if (mode === "review") return { name: parts[0] || "Verified Buyer", rating: Number(parts[1]) || 5, text: parts.slice(2).join(" | ") || parts[0] };
+        return line;
+      });
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -960,6 +1050,7 @@
               <small>${escapeHtml(subInfo || it.id)}</small>
             </div>
             <div class="cat-btns">
+              <button type="button" class="btn-mini" onclick="copySalesUrl('${escapeHtml(it.id)}')">🔗 Link</button>
               <button type="button" class="btn-mini btn-edit" onclick="editItem('${it._target}', '${escapeHtml(it.id)}')">✏️ Edit</button>
               <button type="button" class="btn-mini btn-del" onclick="deleteItem('${it._target}', '${escapeHtml(it.id)}', '${escapeHtml((it.title || '').replace(/'/g, ''))}')">Del</button>
             </div>
@@ -1017,6 +1108,16 @@
       document.getElementById("f-highlights").value = Array.isArray(it.highlights) ? it.highlights.join("\n") : "";
       document.getElementById("f-bonus").value = it.bonus_pdf_url || "";
       document.getElementById("f-existing-cover").value = it.cover_image || "";
+      existingGalleryUrls = Array.isArray(it.gallery_images) ? [...it.gallery_images] : [];
+      pendingGalleryFiles = [];
+      renderGalleryMeta();
+      document.getElementById("f-usps").value = Array.isArray(it.usps)
+        ? it.usps.map(u => typeof u === "object" ? `${u.title || ""} | ${u.detail || ""}` : u).join("\n") : "";
+      document.getElementById("f-whats-inside").value = Array.isArray(it.whats_inside) ? it.whats_inside.join("\n") : "";
+      document.getElementById("f-faqs").value = Array.isArray(it.faqs)
+        ? it.faqs.map(f => typeof f === "object" ? `${f.q || f.title || ""} | ${f.a || f.detail || ""}` : f).join("\n") : "";
+      document.getElementById("f-reviews").value = Array.isArray(it.reviews)
+        ? it.reviews.map(r => typeof r === "object" ? `${r.name || ""} | ${r.rating || 5} | ${r.text || ""}` : r).join("\n") : "";
       updateAsinHint();
 
       if (it.cover_image) {
@@ -1081,6 +1182,26 @@
           }
         }
 
+        let finalGallery = [...existingGalleryUrls];
+        if (pendingGalleryFiles.length > 0) {
+          const slugBase = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "gallery";
+          for (let gi = 0; gi < pendingGalleryFiles.length; gi++) {
+            setBoxStatus("status-box", "loading", `⏳ Uploading preview screenshot ${gi + 1}/${pendingGalleryFiles.length}...`);
+            const gSlug = `${slugBase}-prev-${gi + 1}`;
+            if (usingGH) {
+              const gRes = await ghUploadImage(gSlug, pendingGalleryFiles[gi].base64);
+              finalGallery.push(gRes.public_path);
+            } else {
+              const gRes = await webhookCall({ action: "upload_image", slug: gSlug, ext: "jpg", base64: pendingGalleryFiles[gi].base64 });
+              finalGallery.push(gRes.public_path);
+            }
+          }
+        }
+        const uspsArr = parseLineObjs(document.getElementById("f-usps").value, "usp");
+        const insideArr = document.getElementById("f-whats-inside").value.split("\n").map(s => s.trim()).filter(Boolean);
+        const faqsArr = parseLineObjs(document.getElementById("f-faqs").value, "faq");
+        const reviewsArr = parseLineObjs(document.getElementById("f-reviews").value, "review");
+
         setBoxStatus("status-box", "loading", isEditing
           ? "⏳ Saving updated details to data/catalog.json on GitHub..."
           : "⏳ Publishing to data/catalog.json on veliqa.in...");
@@ -1133,6 +1254,11 @@
               price_usd: priceUsd,
               price_display: price,
               cover_image: coverPath,
+              gallery_images: finalGallery,
+              usps: uspsArr.length ? uspsArr : (prev.usps || []),
+              whats_inside: insideArr.length ? insideArr : (prev.whats_inside || []),
+              faqs: faqsArr.length ? faqsArr : (prev.faqs || []),
+              reviews: reviewsArr.length ? reviewsArr : (prev.reviews || []),
               bonus_pdf_url: bonusPdf
             };
           } else if (activeTarget === "products") {
@@ -1153,6 +1279,11 @@
               free_url: freeLink,
               highlights: highlights.length ? highlights : (prev.highlights || []),
               cover_image: coverPath,
+              gallery_images: finalGallery,
+              usps: uspsArr.length ? uspsArr : (prev.usps || []),
+              whats_inside: insideArr.length ? insideArr : (prev.whats_inside || []),
+              faqs: faqsArr.length ? faqsArr : (prev.faqs || []),
+              reviews: reviewsArr.length ? reviewsArr : (prev.reviews || []),
               bonus_pdf_url: bonusPdf
             };
           } else {
@@ -1166,6 +1297,11 @@
               description,
               url: primaryLink,
               cover_image: coverPath,
+              gallery_images: finalGallery,
+              usps: uspsArr.length ? uspsArr : (prev.usps || []),
+              whats_inside: insideArr.length ? insideArr : (prev.whats_inside || []),
+              faqs: faqsArr.length ? faqsArr : (prev.faqs || []),
+              reviews: reviewsArr.length ? reviewsArr : (prev.reviews || []),
               bonus_pdf_url: bonusPdf
             };
           }
